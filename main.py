@@ -1,24 +1,31 @@
-"""Run the assignment pipeline; full and quick outputs are isolated."""
+"""Banking77 experiment command line."""
 import argparse
+import os
 from pathlib import Path
-from modules.assignment_pipeline import REGISTRY, run_dataset
+import torch
+from modules.experiment import prepare, baseline_search, evaluate
 
 def main():
- p=argparse.ArgumentParser(description='Text classification assignment')
- p.add_argument('--dataset',choices=['all',*REGISTRY],default='all')
- p.add_argument('--quick',action='store_true',help='small subsets for smoke testing only')
- p.add_argument('--padding',choices=['dynamic','fixed'],default='dynamic')
- p.add_argument('--tokenization',choices=['regex','whitespace'],default='regex',help='TF-IDF tokenization; Transformer uses its pretrained tokenizer')
- p.add_argument('--classifiers',nargs='+',choices=['nb','logreg','svm'],default=['nb','logreg','svm'])
- p.add_argument('--embeddings',nargs='+',choices=['tfidf','bge'],default=['tfidf','bge'],help='Use both for assignment submission')
- p.add_argument('--batch-size',type=int,default=32)
- p.add_argument('--epochs',type=int,default=7)
- p.add_argument('--output',type=Path,default=None)
- a=p.parse_args()
- if a.batch_size<1 or a.epochs<1: p.error('batch size and epochs must be positive')
- root=a.output or Path(__file__).resolve().parent/'outputs'/('quick' if a.quick else 'full')
- names=list(REGISTRY) if a.dataset=='all' else [a.dataset]
- for n in names: run_dataset(n,root,a.quick,a.epochs,a.batch_size,a.padding,a.tokenization,a.classifiers,a.embeddings)
- print(f'Finished; results and feature files: {root.resolve()}')
+    p = argparse.ArgumentParser()
+    p.add_argument('--quick', action='store_true')
+    p.add_argument('--stage', choices=['search','evaluate','all'], default='all')
+    p.add_argument('--out', type=Path)
+    p.add_argument('--padding', choices=['dynamic','fixed'], default='dynamic')
+    p.add_argument('--batch-size', type=int, default=32)
+    p.add_argument('--neural', type=Path)
+    p.add_argument('--families', nargs='+',choices=['tfidf','bge'],default=['tfidf','bge'])
+    p.add_argument('--representations',nargs='+',choices=['word','char','word_char'],default=['word','char','word_char'])
+    a = p.parse_args()
+    if a.batch_size < 1:
+        p.error('--batch-size must be positive')
+    torch.set_num_threads(min(2, os.cpu_count() or 1))
+    output = a.out or Path('.smoke' if a.quick else '.')
+    corpus = prepare(output, a.quick)
+    if a.stage in ('search','all'):
+        representations=a.representations if 'tfidf' in a.families else []
+        baseline_search(corpus,output,a.padding,a.batch_size,representations=representations,use_bge='bge' in a.families)
+    if a.stage in ('evaluate','all'):
+        evaluate(corpus,output,a.neural)
 
-if __name__=='__main__': main()
+if __name__ == '__main__':
+    main()

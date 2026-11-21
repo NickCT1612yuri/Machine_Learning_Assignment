@@ -1,0 +1,7 @@
+utc_time,git_author,commit_sha,subject,source_url
+2026-11-03T18:11:25Z,NickCT,ac0e3b74dab2326e2c57f0f5c3236ecc1af15cc5,Initial commit: ML Assignment,https://github.com/NickCT1612yuri/Machine_Learning_Assignment/commit/ac0e3b74dab2326e2c57f0f5c3236ecc1af15cc5
+2026-11-18T15:41:45Z,nguyentrongnhan99,292d5bb60598d8fa9aa3c88aafa1a338968e5fd9,Streamline text classification pipeline,https://github.com/NickCT1612yuri/Machine_Learning_Assignment/commit/292d5bb60598d8fa9aa3c88aafa1a338968e5fd9
+2026-11-18T16:49:37Z,NickCT,7a75fc5f9a5c5e599c6694d8a6fb305135b89757,Simplify to Banking77 + BiLSTM and add HCMUT LaTeX report,https://github.com/NickCT1612yuri/Machine_Learning_Assignment/commit/7a75fc5f9a5c5e599c6694d8a6fb305135b89757
+2026-11-18T17:24:24Z,NickCT,042aece23c733b2e14ae17de39bab05bd7742f6c,Merge Nhan 3-dataset pipeline with HCMUT LaTeX report,https://github.com/NickCT1612yuri/Machine_Learning_Assignment/commit/042aece23c733b2e14ae17de39bab05bd7742f6c
+2026-11-18T20:25:25Z,NickCT,cf31aa0621c01baa5915722c420b2decd2540d4f,Restructure pipeline into modules rerun experiments rewrite report,https://github.com/NickCT1612yuri/Machine_Learning_Assignment/commit/cf31aa0621c01baa5915722c420b2decd2540d4f
+2026-11-18T20:58:29Z,NickCT,f5f0f66b4cd85b3f28d5a82df41388c54b9ead5f,Deterministic TF-IDF vocabulary and TextCNN zip results in notebook,https://github.com/NickCT1612yuri/Machine_Learning_Assignment/commit/f5f0f66b4cd85b3f28d5a82df41388c54b9ead5f

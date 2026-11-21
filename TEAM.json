@@ -1,0 +1,26 @@
+{
+  "course": "Machine Learning",
+  "course_code": "CO3117",
+  "semester": "Semester I, academic year 2026-2027",
+  "university": "Ho Chi Minh City University of Technology, VNU-HCM",
+  "instructor": "",
+  "members": [
+    {
+      "name": "",
+      "student_id": "",
+      "email": "",
+      "contribution": ""
+    },
+    {
+      "name": "",
+      "student_id": "",
+      "email": "",
+      "contribution": ""
+    }
+  ],
+  "dataset_registration": "Pending confirmation by the group",
+  "collaboration_evidence": "Verified public Git history is attached in reports/evidence/git_collaboration.csv and README.md; author identity mapping and contribution percentages require group confirmation",
+  "course_code_source": "https://mybk.hcmut.edu.vn/bksi/vi/blog/danh-muc-mon-trung",
+  "contribution_confirmation": "Blank fields intentionally reserved for group completion",
+  "group_name": ""
+}

@@ -1,0 +1,74 @@
+{
+  "bge_fit.npy": {
+    "bytes": 13037696,
+    "sha256": "1e1d1a8e8615cd4e24fb1b36731d34608fd9818d868e035ae4740fdc5e5199ea"
+  },
+  "bge_test.npy": {
+    "bytes": 4724864,
+    "sha256": "410da2bd6de7998aad405996a9ca2831ca4e0d1b0cc7ead8d155042814647d20"
+  },
+  "bge_val.npy": {
+    "bytes": 2301056,
+    "sha256": "0e15d0bf3465dcafe1a1e3ddeff8b1553ae3d4f629f06fd3b27bf3795e4419f6"
+  },
+  "char_logreg.h5": {
+    "bytes": 5773994,
+    "sha256": "66fe0f37f1939be1f25fcbf29171465305c30bf272a6de48d021370871dfcee0"
+  },
+  "char_nb.h5": {
+    "bytes": 5773994,
+    "sha256": "66fe0f37f1939be1f25fcbf29171465305c30bf272a6de48d021370871dfcee0"
+  },
+  "char_svm.h5": {
+    "bytes": 5773994,
+    "sha256": "66fe0f37f1939be1f25fcbf29171465305c30bf272a6de48d021370871dfcee0"
+  },
+  "labels.json": {
+    "bytes": 2114,
+    "sha256": "8fc3f9b14ae92932a79ff186c17ca3aa286fe483fb95ee30435dfe6195d4d3d8"
+  },
+  "README.md": {
+    "bytes": 604,
+    "sha256": "eed62fcb8422d3125f056512cb9e849b14402784aaad1bc0966e270781a002ef"
+  },
+  "splits.csv": {
+    "bytes": 1793961,
+    "sha256": "c1158736e3f74312737856443f21d38076665dbac021f31481a7e6d1e6bcf2b8"
+  },
+  "word_char_logreg.h5": {
+    "bytes": 7285545,
+    "sha256": "af389de827ed95454aaa6d0b4a8922667c1799b6c94aca8d3c223ab4836382a2"
+  },
+  "word_char_nb.h5": {
+    "bytes": 7285545,
+    "sha256": "af389de827ed95454aaa6d0b4a8922667c1799b6c94aca8d3c223ab4836382a2"
+  },
+  "word_char_svm.h5": {
+    "bytes": 7285545,
+    "sha256": "af389de827ed95454aaa6d0b4a8922667c1799b6c94aca8d3c223ab4836382a2"
+  },
+  "word_logreg.h5": {
+    "bytes": 1537932,
+    "sha256": "7fd3452cdf851a55edb0df87b2ef0463e33891e24c948c0b8a71dbb5418fcbed"
+  },
+  "word_nb.h5": {
+    "bytes": 1537932,
+    "sha256": "7fd3452cdf851a55edb0df87b2ef0463e33891e24c948c0b8a71dbb5418fcbed"
+  },
+  "word_svm.h5": {
+    "bytes": 860775,
+    "sha256": "0d511355a22d4853a75380aacbd54dac1483599129458b86d4d2442610c97693"
+  },
+  "y_fit.npy": {
+    "bytes": 68032,
+    "sha256": "8d008c9076ec57d3a59c7b00e2aefc5504583f752a27fc18a7e191bcb4375b39"
+  },
+  "y_test.npy": {
+    "bytes": 24736,
+    "sha256": "c1a47ad93f9c09b6de997b75b765589e1319d0ab89365d6308cd3ec6f9cfeeff"
+  },
+  "y_val.npy": {
+    "bytes": 12112,
+    "sha256": "9d82075a063f4c339b4b322ddfd2047420067ae9d29491799cdc5bca2622766d"
+  }
+}

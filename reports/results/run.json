@@ -1,0 +1,37 @@
+{
+  "dataset": "mteb/banking77",
+  "dataset_revision": "18072d2685ea682290f7b8924d94c62acc19c0b2",
+  "seed": 42,
+  "quick": false,
+  "model": "BAAI/bge-small-en-v1.5",
+  "model_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "padding": "dynamic",
+  "max_length": 64,
+  "selection": "validation Accuracy, then Macro-F1",
+  "python": "3.13.5",
+  "packages": {
+    "numpy": "2.3.1",
+    "pandas": "2.3.0",
+    "scipy": "1.16.0",
+    "scikit-learn": "1.7.0",
+    "torch": "2.10.0",
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "h5py": "3.16.0",
+    "matplotlib": "3.10.3"
+  },
+  "counts": {
+    "fit": 8488,
+    "val": 1498,
+    "test": 3076
+  },
+  "quality": {
+    "train_missing_or_blank": 0,
+    "train_duplicates": 0,
+    "test_missing_or_blank": 0,
+    "test_duplicates": 0,
+    "removed_from_fit": 6,
+    "removed_from_val": 1
+  },
+  "recovery": "Completed lexical artifacts and frozen embeddings reused after cancelling impractical scaled-SVM C values; frozen extraction timer was not retained"
+}

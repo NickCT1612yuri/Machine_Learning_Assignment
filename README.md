@@ -1,53 +1,75 @@
-# Text Classification — Machine Learning Assignment
+# Banking77 intent classification — Machine Learning Task 2
 
-HCMUT, Faculty of Computer Science and Engineering · Semester I, 2026–2027 · Task 2: text data.
+HCMUT, Faculty of Computer Science and Engineering. Semester I, academic year 2026–2027.
 
-**To be completed by the team:** course code, instructor name and email, full names, student IDs, emails, actual responsibilities, contribution percentages, registration of datasets with the instructor, and evidence of collaboration. The percentages must total 100%. Do not submit placeholder details.
+Course metadata is maintained in `TEAM.json`. Instructor and student information is intentionally left blank for the group to fill before submission.
 
-| Member | Student ID | Email | Actual work | Contribution |
-| --- | --- | --- | --- | --- |
-| [Name] | [ID] | [email] | [responsibilities] | [%] |
-| [Name] | [ID] | [email] | [responsibilities] | [%] |
+| Member | Student ID | Email | Declared contribution |
+| --- | --- | --- | --- |
+| | | | |
+| | | | |
 
-## Design
+Course code is CO3117, verified against HCMUT's course mapping. Instructor details remain in `TEAM.json` for group confirmation. Verifiable public Git contribution records are attached in `reports/evidence/`.
 
-We compare (1) TF-IDF and conventional classifiers, (2) frozen pretrained BGE-small embeddings with logistic regression and (3) a TextCNN trained end-to-end from random word embeddings. The Transformer is a fixed feature extractor; it is not fine-tuned. TextCNN provides the optional deep-learning pipeline.
+## Experiment
 
-Public sources: [AG News](https://huggingface.co/datasets/fancyzhx/ag_news), [Rotten Tomatoes](https://huggingface.co/datasets/cornell-movie-review-data/rotten_tomatoes), [Banking77](https://huggingface.co/datasets/mteb/banking77), and [BGE-small](https://huggingface.co/BAAI/bge-small-en-v1.5). Confirm the datasets do not duplicate another group’s choice and are approved by the instructor.
+Classify customer queries into 77 banking intents. Compare word TF-IDF, character TF-IDF and their concatenation with Multinomial NB, Logistic Regression and Linear SVM. Compare frozen BGE-small sentence embeddings with Logistic Regression and Linear SVM. Fine-tune the BGE encoder and a 77-way head jointly for the deep-learning extension.
 
-The original training split is stratified into 85% fit and 15% validation (seed 42); the official test split is held out. To avoid exact duplicate leakage, validation records matching test text are excluded, and fit records matching validation or test text are excluded. The original dataset and test data are not changed; counts before filtering and excluded records are logged. AG News is sampled to 10,000 original train and 2,000 test instances for practical resource use; the other datasets use the complete official train/test splits. The official Rotten Tomatoes validation split is not used: validation is instead drawn from its official train split. Validation Macro-F1 selects TF-IDF stop-word setting, unigrams/bigrams, classifier and hyperparameter; BGE logistic-regression `C`; and TextCNN early-stopping epoch. Each selected family is evaluated on test once. Comparisons report accuracy and macro precision, recall and F1. Scores from one split/seed are estimates, not uncertainty intervals.
+The fixed fit/validation/test split is shared by all models. Vocabularies and scalers are fitted on fit data. Validation Accuracy selects configurations, with macro-F1 as tie-breaker. Neural checkpoints are selected before held-out test evaluation. Exact text overlaps are removed from development against validation/test. Source revisions, split hashes, feature checksums, predictions and settings are stored with results.
 
-The default experiment uses both features and all three TF-IDF classifiers; `--embeddings tfidf bge` and `--classifiers nb logreg svm` can narrow the search for local checks. Keep both embeddings in the submission run. Preprocessing options: `--tokenization regex|whitespace` configures TF-IDF; the pretrained encoder always uses its own tokenizer. TF-IDF validates stop-word removal on/off. `--padding dynamic|fixed` controls Transformer batching; both options retain attention masks and identical truncation. TextCNN uses padded word sequences and a train-only vocabulary. Max lengths are explicit in `modules/assignment_pipeline.py`. The feature extractor, classifier settings and other options are deliberately modest, rather than a broad fragile model grid.
+Public data and model
 
-## Run in Google Colab
+- [MTEB Banking77](https://huggingface.co/datasets/mteb/banking77), revision `18072d2685ea682290f7b8924d94c62acc19c0b2`.
+- [BGE-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`.
+- [Source repository](https://github.com/NickCT1612yuri/Machine_Learning_Assignment).
 
-Open https://colab.research.google.com/, select File > Upload notebook, and choose the **local** file `notebooks/text_classification_colab.ipynb`. Alternatively, open the notebook from the feature branch on GitHub. Choose a T4 GPU if available and run each cell in order. The default configuration uses `QUICK=True` and Rotten Tomatoes for a smoke test. Once it runs successfully, set `QUICK=False` and select the desired datasets.
+## Google Colab
 
-The notebook installs dependencies, downloads public data and the BGE model, and runs without a personal Drive. The output is in `experiment_outputs/features/` and `experiment_outputs/reports/` in the temporary runtime. These are feature files, EDA and evaluation results; no report or ZIP is generated. Download files you need before the runtime disconnects. After modifying `modules/assignment_pipeline.py`, regenerate the notebook with `python notebooks/build_colab_notebook.py` before uploading it.
+Upload `notebooks/Banking77_Colab.ipynb` to [Google Colab](https://colab.research.google.com/). Select a GPU runtime and choose **Runtime → Run all**. The notebook contains the source, installs dependencies and downloads public data/model weights. It does not require a personal cloud drive.
 
-## Run locally
+Deliverables: [PDF report](reports/Banking77_Report.pdf), [editable report](reports/Banking77_Report.md), [Colab notebook](notebooks/Banking77_Colab.ipynb). After this branch is published, [open it directly in Colab](https://colab.research.google.com/github/NickCT1612yuri/Machine_Learning_Assignment/blob/feature/banking77-final/notebooks/Banking77_Colab.ipynb).
+
+Default `QUICK=False` runs the full experiment. For an initial check, set `QUICK=True`; it reduces data and epochs and writes to `.smoke/`. `FAMILIES`, `REPRESENTATIONS`, `TOKENIZERS`, `STOP_WORD_OPTIONS`, `CLASSIFIERS`, `PADDING`, `BATCH_SIZE`, `LR_CANDIDATES` and `NEURAL_EPOCHS` are configured in one cell. Full reproduction uses the default values. Runtime depends on CPU/GPU allocation.
+
+Download the required files individually from the Colab Files sidebar before the session ends. Extracted features are in `features/`, report and tables are in `reports/`, and reusable models are in `models/`.
+
+## Local execution
 
 ```powershell
-cd D:\baitaplonML\Machine_Learning_Assignment
 python -m pip install -r requirements.txt
-python -m unittest tests_pipeline -v
-python main.py --quick              # smoke test, outputs/quick
-python main.py                      # full configured datasets, outputs/full
-python main.py --dataset banking77 --padding fixed --tokenization regex
+python -m unittest -v
+python main.py --stage search
+python train_neural.py --lr 2e-5 --epochs 10
+python finalize.py
+python notebooks/build_notebook.py
+python build_report.py
+python verify_submission.py
+python predict.py "My bank transfer is still pending"
 ```
 
-First run needs internet access to Hugging Face. If files have already been downloaded to a chosen Hugging Face cache, set `HF_HOME` accordingly; optionally set `HF_HUB_OFFLINE=1` to avoid network access. On this machine a previously downloaded cache is at `D:\baitaplonML\hf_cache`. No test outputs are overwritten by quick runs.
+`finalize.py` trains the additional five-epoch warm-start candidate before selecting the neural checkpoint and evaluating test. Its head starts from the fit-trained frozen-BGE Logistic Regression; encoder and head are then updated jointly. Both candidates are compared using validation scores. The recovered raw candidate has nine completed validation epochs because host execution stopped during its tenth epoch. This stage can also take substantial time on CPU.
 
-## Output files
+For cached offline execution, set `HF_HOME` to your Hugging Face cache directory and `HF_HUB_OFFLINE=1`. A fresh machine needs internet for public downloads. CPU execution is supported; Transformer fine-tuning is substantially faster on GPU.
 
-- `outputs/full/reports/<dataset>/validation.csv`: tested configurations and validation metrics.
-- `outputs/full/reports/<dataset>/test_results.csv`: one held-out test result per selected family. `*_classification_report.csv`, confusion matrices, and `*_errors.csv` provide per-class/error analysis.
-- `outputs/full/features/<dataset>/tfidf.h5`: fit/validation/test sparse TF-IDF matrices and labels. Classifier is fitted using the read-back matrices.
-- `outputs/full/features/<dataset>/bge_{fit,val,test}.npy`: frozen embeddings read back as inputs to the downstream classifier, plus `y_*.npy` labels.
-- `notebooks/` and `modules/`: notebook and source code. Output feature binaries are intentionally not committed to Git; include them or an accessible download link in the final submission.
+## Files
 
-The report is reserved for a later stage; existing reports are preserved. Legacy modules, figures and `reports/ML_Assignment_Report.pdf` are retained for historical comparison. They were produced by the earlier workflow and **must not be presented as results of the new pipeline**. The new workflow does not use legacy Word2Vec, XGBoost or SetFit.
+| Location | Contents |
+| --- | --- |
+| `notebooks/Banking77_Colab.ipynb` | Self-contained Colab frontend |
+| `modules/` | Data, features, model training, evaluation and diagnostics |
+| `features/` | Selected sparse `.h5`, frozen BGE `.npy`, labels, split manifest and checksums |
+| `models/` | Fitted vectorizers/classifiers and neural checkpoints |
+| `reports/Banking77_Report.pdf` | Generated scientific report |
+| `reports/Banking77_Report.md` | Editable report text |
+| `reports/results/` | Validation grids, selections, test predictions, metrics, ablations and error analysis |
+| `reports/verification.json` | Technical verification and unconfirmed submission items |
+| `TEAM.json` | Course, member and submission declarations |
+| `docs/Assignment.pdf` | Supplied assignment brief |
 
-## Reproducibility and limits
+Extracted features, predictions and fitted classifiers are included with this branch. Large neural checkpoints use Git LFS; run `git lfs pull` after cloning to obtain them once the branch is published. The brief requests a ZIP with `notebooks/`, `modules/`, `reports/` and `features/` at submission time; the working project remains directly accessible as ordinary files.
 
-Fitting and vocabulary construction use fit data only. No configuration selection uses test labels. The code stores seed, settings and split sizes alongside results. GPU operations can have small nondeterministic differences. Dataset/model versions and library releases can change; preserve the exact execution environment, generated feature files and result tables with the submission. No model performance claim is guaranteed without executing the full notebook.
+## Reproducibility and completion
+
+Rebuild the notebook after source changes. Generate the report from completed experiment records, then run `verify_submission.py`. The test set was inspected in earlier project iterations, and the report documents this history. Single-seed results and bootstrap intervals do not quantify training-seed variation.
+
+Confirm dataset registration with the instructor. Instructor, group and student fields in `TEAM.json` are intentionally blank; fill them with confirmed information before submission. Attach genuine collaboration evidence and confirm contribution percentages. Direct hosted Colab execution must be confirmed independently of local execution checks. `reports/verification.json` records these items separately from the technical checks.

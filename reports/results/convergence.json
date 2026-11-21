@@ -1,0 +1,50 @@
+[
+  {
+    "family": "word_logreg",
+    "iterations": 51,
+    "max_iter": 2000,
+    "reached_limit": false
+  },
+  {
+    "family": "word_svm",
+    "iterations": 15,
+    "max_iter": 5000,
+    "reached_limit": false
+  },
+  {
+    "family": "word_char_logreg",
+    "iterations": 39,
+    "max_iter": 2000,
+    "reached_limit": false
+  },
+  {
+    "family": "word_char_svm",
+    "iterations": 162,
+    "max_iter": 5000,
+    "reached_limit": false
+  },
+  {
+    "family": "char_logreg",
+    "iterations": 60,
+    "max_iter": 2000,
+    "reached_limit": false
+  },
+  {
+    "family": "char_svm",
+    "iterations": 46,
+    "max_iter": 5000,
+    "reached_limit": false
+  },
+  {
+    "family": "bge_logreg",
+    "iterations": 80,
+    "max_iter": 2000,
+    "reached_limit": false
+  },
+  {
+    "family": "bge_svm",
+    "iterations": 15,
+    "max_iter": 5000,
+    "reached_limit": false
+  }
+]

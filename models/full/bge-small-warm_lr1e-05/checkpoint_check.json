@@ -1,0 +1,13 @@
+{
+  "max_abs_probability_difference": 0.0,
+  "restored_validation": {
+    "accuracy": 0.9259012016021362,
+    "precision_macro": 0.9304325475451755,
+    "recall_macro": 0.9231093479646184,
+    "f1_macro": 0.924022844324348,
+    "brier": 0.1159008756239045,
+    "ece": 0.0273723416676986
+  },
+  "recorded_accuracy": 0.9259012016021362,
+  "test_forward_seconds": 66.5316770999998
+}

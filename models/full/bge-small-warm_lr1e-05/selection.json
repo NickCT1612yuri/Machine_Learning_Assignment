@@ -1,0 +1,28 @@
+{
+  "settings": {
+    "model_id": "BAAI/bge-small-en-v1.5",
+    "lr": 1e-05,
+    "epochs": 5,
+    "batch_size": 32,
+    "max_len": 64,
+    "seed": 42,
+    "patience": 3,
+    "normalize_cls": true,
+    "initial_head": "models\\bge_logreg.joblib",
+    "initial_head_sha256": "af2d90cd94f35326584f074385624a7c9c17c7e3318007b369a8ee5552583201"
+  },
+  "best_epoch": 4,
+  "validation_accuracy": 0.9259012016021362,
+  "validation_f1": 0.924022844324348,
+  "seconds": 4941.580236299998,
+  "device": "cpu",
+  "initial_validation": {
+    "accuracy": 0.917890520694259,
+    "precision_macro": 0.924075828419172,
+    "recall_macro": 0.9160525161197804,
+    "f1_macro": 0.9170843070754288,
+    "brier": 0.12494965352910205,
+    "ece": 0.04660488344798579
+  },
+  "data_fingerprint": "2fed08d128fc5ed6c05d208edf32d706bbc90f1d2e6dec0cc690d2f6053b2217"
+}
