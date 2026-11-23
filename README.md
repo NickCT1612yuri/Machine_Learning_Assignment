@@ -27,7 +27,7 @@ Public data and model
 
 Upload `notebooks/Banking77_Colab.ipynb` to [Google Colab](https://colab.research.google.com/). Select a GPU runtime and choose **Runtime → Run all**. The notebook contains the source, installs dependencies and downloads public data/model weights. It does not require a personal cloud drive.
 
-The [LaTeX report](reports/report/) uses the supplied HCMUT format. Build reports/report/main.pdf with XeLaTeX as described in the [report README](reports/report/README.md). The Colab notebook runs the main Banking77 benchmark.
+The [PDF report](reports/report/main.pdf) uses the supplied HCMUT format. Run `python build_report.py` from the project root to build it from the editable source. The [report README](reports/report/README.md) lists the font and LaTeX dependencies. The Colab notebook runs and verifies the Banking77 benchmark.
 
 Default `QUICK=False` runs the full experiment. For an initial check, set `QUICK=True`; it reduces data and epochs and writes to `.smoke/`. `FAMILIES`, `REPRESENTATIONS`, `TOKENIZERS`, `STOP_WORD_OPTIONS`, `CLASSIFIERS`, `PADDING`, `BATCH_SIZE`, `LR_CANDIDATES` and `NEURAL_EPOCHS` are configured in one cell. Full reproduction uses the default values. Runtime depends on CPU/GPU allocation.
 
@@ -36,7 +36,7 @@ Download the required files individually from the Colab Files sidebar before the
 ## Local execution
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-lock.txt
 python -m unittest -v
 python main.py --stage search
 python train_neural.py --lr 2e-5 --epochs 10
@@ -72,4 +72,13 @@ Rebuild the notebook after source changes. Generate the report from completed ex
 
 Confirm dataset registration with the instructor. Instructor, group and student fields in `TEAM.json` are intentionally blank; fill them with confirmed information before submission. Attach genuine collaboration evidence and confirm contribution percentages. Direct hosted Colab execution must be confirmed independently of local execution checks. `reports/verification.json` records these items separately from the technical checks.
 
-The external study reuses the three selected hybrid TF-IDF configurations on AG News and Rotten Tomatoes with 2,000 fit rows each and their official test splits. Run python run_cross_dataset.py to reproduce it. For a local cache, pass --cache-root with its path. Results and predictions are saved under reports/results/cross_dataset/. The separate --include-bge option requests frozen and fine-tuned BGE runs. These external scores are pending.
+## Cross-dataset comparison
+
+The comparison applies the selected Banking77 model configurations to AG News and Rotten Tomatoes using 2,000 fit rows per dataset and their official test splits. The external datasets have their own fitted vocabulary, model heads and label sets.
+
+```powershell
+python run_cross_dataset.py
+python run_cross_dataset.py --include-bge --epochs 5
+```
+
+The first command writes the hybrid TF-IDF results and predictions to `reports/results/cross_dataset/`. The second includes the frozen and fine-tuned BGE runs under `reports/results/cross_dataset_full/`. Pass `--cache-root <path>` to use cached datasets and model weights.

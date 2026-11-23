@@ -1,34 +1,51 @@
 \section{Background}
 
-TF-IDF assigns greater weight to terms that are frequent in one query but less common across fit documents. With sublinear term frequency and smoothed inverse document frequency \cite{tfidf},
+\subsection{TF-IDF representation}
 
-\[w_{t,d}=(1+\log \mathrm{tf}_{t,d})\left[\log\frac{1+N}{1+\mathrm{df}_t}+1\right]\]
-Each word or character block is L2-normalized. Terms observed in fewer than two fit documents are removed. A hybrid vector concatenates two independently normalized blocks. Its norm is \(\sqrt{2}\) when both blocks are nonzero.
+Term frequency--inverse document frequency (TF-IDF) assigns a higher weight
+to terms that appear frequently in a query and infrequently in the fit corpus
+\cite{tfidf}. For a term \(t\) observed in document \(d\), the implementation uses
+\[
+  w_{t,d} = (1+\log \mathrm{tf}_{t,d})
+            \left[\log\frac{1+N}{1+\mathrm{df}_{t}}+1\right],
+\]
+where \(N\) is the number of fit documents and \(\mathrm{df}_t\) is the number
+containing \(t\). Word bigrams model local phrases. Character n-grams capture
+fragments shared across spelling variants and inflections. Each feature block is
+\(\ell_2\)-normalized independently. A hybrid vector concatenates the
+two blocks and has norm \(\sqrt{2}\) when both blocks are nonzero.
 
 \subsection{Classical classifiers}
 
-Multinomial Naive Bayes uses the score \(\log P(k)+\sum_j x_j\log\theta_{kj}\), where \(k\) is the class and \(x_j\) is the input weight of feature \(j\). Additive smoothing estimates each class-conditional likelihood as
-\[
-\theta_{kj}=\frac{\alpha+\sum_{i:y_i=k}x_{ij}}
-                    {\alpha D+\sum_{l=1}^D\sum_{i:y_i=k}x_{il}},
-\]
-where \(D\) denotes the feature count. TF-IDF supplies fractional weights, so the count model is an approximation.
+Multinomial Naive Bayes (NB) scores class \(k\) by
+\(\log P(k)+\sum_j x_j\log \theta_{kj}\), where \(x_j\) is the weight of
+feature \(j\) and \(\theta_{kj}\) is estimated from smoothed class-conditional
+feature counts. It applies the count model to fractional TF-IDF weights.
+Logistic Regression (LR) computes a softmax over linear class scores and
+minimizes regularized cross-entropy. Linear SVM learns a one-vs-rest decision
+function with squared hinge loss and predicts the class with the highest
+margin score. LR estimates class probabilities. The SVM in this experiment
+returns decision scores.
 
-Logistic Regression learns 77 linear class scores and minimizes regularized multinomial cross-entropy. Softmax converts the scores to probabilities. Linear SVM instead fits one-versus-rest squared-hinge objectives and predicts the largest class score. Larger C weakens regularization. Linear SVM does not produce calibrated probabilities.
+\subsection{Pretrained encoder and fine-tuning}
 
-\[p(y=k\mid x)=\frac{\exp(w_k^T x+b_k)}{\sum_c\exp(w_c^T x+b_c)}\]
-\subsection{Pretrained encoder and supervised adaptation}
-
-Frozen embeddings reuse BGE-small without gradient updates \cite{bge}. Fine-tuning uses task labels to adapt both its representations and classification head. The shared data split permits a direct comparison of the fitted pipelines.
+BGE-small-en-v1.5 is an English sentence encoder with 12 Transformer layers
+and a hidden dimension of 384 \cite{bge}. We use the last-layer CLS vector. In
+the frozen pipeline, the encoder produces fixed vectors that a linear classifier
+can reuse. In the fine-tuned pipeline, labels supervise the encoder and
+classification head jointly. This changes the representation available to the
+classifier and adds a training cost for each task.
 
 \subsection{Evaluation metrics}
 
-For \(K\) classes,
+Accuracy is the fraction of correct predictions. Each class contributes
+equally to macro-precision, macro-recall and macro-F1, regardless of its
+support. With \(K\) classes and class-wise precision \(P_k\) and recall \(R_k\),
 \[
-\mathrm{Accuracy} = \frac{\#\mathrm{correct}}{N},\quad
-F_{1,k} = \frac{2P_kR_k}{P_k+R_k},\quad
-\mathrm{Macro\text{-}F1} = \frac{1}{K}\sum_{k=1}^K F_{1,k}.
+  F_{1,k}=\frac{2P_kR_k}{P_k+R_k},
+  \qquad
+  F_{1,\mathrm{macro}}=\frac{1}{K}\sum_{k=1}^{K}F_{1,k}.
 \]
-Precision, recall and F1 are averaged over intent classes. Undefined divisions use zero. Macro-F1 averages 77 class-level F1 values. Averaging first and taking the harmonic mean yields a different metric. It complements Accuracy when class sizes differ.
-
-For uncertainty, 1,000 shared test bootstrap resamples are generated with seed 42. Percentile intervals describe test-sampling variation conditional on the fitted models. Paired differences use the same resamples for both models. These intervals exclude variation from training seeds, model search and pretraining.
+Undefined divisions are assigned zero. Macro-F1 therefore depends on the
+precision and recall of individual intents alongside the overall correctness
+summarized by accuracy.

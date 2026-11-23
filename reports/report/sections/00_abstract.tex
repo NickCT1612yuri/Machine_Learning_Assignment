@@ -1,5 +1,16 @@
-\begin{abstract}
+\section*{Abstract}
+\phantomsection
+\addcontentsline{toc}{section}{Abstract}
 
-This study compares lexical and semantic representations for 77-class English banking intent classification. Word, character and hybrid TF-IDF are evaluated with Multinomial Naive Bayes, Logistic Regression and Linear SVM. Frozen BGE-small vectors are saved as NumPy arrays and read back by linear classifiers. A supervised Transformer extension jointly adapts the encoder and a classification head. The study uses 8,488 fit, 1,498 validation and 3,076 test queries, with exact cross-split overlaps removed from development. Validation accuracy selects 11 classical representatives from 269 configurations and one trained Transformer from two candidates. Macro-F1 breaks ties. The selected fine-tuned BGE reaches 93.79\% test Accuracy and 93.78\% macro-F1. An external comparison tests the lexical models on news-topic and movie-sentiment classification. The full evaluation records are distributed with the source.
-
-\end{abstract}
+Banking77 is a 77-way intent classification task in which requests about the
+same service can require different responses. We compare word and character
+TF-IDF, pretrained BGE-small embeddings, and a jointly fine-tuned BGE-small
+classifier on one fixed split. Validation selects one representative per family
+and the final checkpoint. On the 3,076 held-out queries, the selected fine-tuned
+model obtains 93.79\% accuracy and 93.78\% macro-F1, compared with 90.96\%
+and 90.95\% for the validation-selected hybrid TF-IDF baseline. The paired
+macro-F1 gain over frozen BGE is smaller and its interval includes zero.
+The same fine-tuning approach yields 88.92\% macro-F1 on AG News and
+83.58\% on Rotten Tomatoes with 2,000 fit examples per external corpus.
+Banking77 error analysis identifies closely related transaction states and
+card-delivery intents as recurring sources of confusion.

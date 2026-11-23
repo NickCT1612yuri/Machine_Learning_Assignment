@@ -1,8 +1,8 @@
 {
-  "report": "HCMUT XeLaTeX source and generated tables/figures verified statically",
-  "pdf_compilation": "pending",
-  "banking77": "verified stored test predictions, features, splits and checkpoints",
-  "external_datasets": "six verified and reproduced hybrid TF-IDF runs",
-  "external_bge": "pending",
-  "notebook": "source and cell syntax checked, earlier notebook quick execution recorded"
+  "report": "HCMUT report with 20 tables, cross-dataset comparison and all 77 Banking77 intent scores",
+  "pdf_compilation": "XeLaTeX TeX Live 2026, 20 A4 pages, visual check and Table 9 link verified",
+  "banking77": "12 model families verified from predictions, feature checksums and split integrity",
+  "external_datasets": "AG News and Rotten Tomatoes official test metrics verified from predictions, with 2,000 fit examples per corpus",
+  "external_bge": "Frozen LR/SVM and fine-tuned BGE completed on both datasets; selection and restored validation checked",
+  "notebook": "Source equality and all seven cells in local quick execution passed; full hosted Colab run remains unverified"
 }

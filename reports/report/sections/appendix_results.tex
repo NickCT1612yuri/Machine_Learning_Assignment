@@ -1,0 +1,77 @@
+\clearpage
+\appendix
+\section{Detailed Banking77 results}
+\label{app:results}
+
+\subsection{Validation search}
+\label{app:validation}
+
+Table~\ref{tab:lexical_grid} covers all 18 lexical preprocessing settings.
+Each cell gives the best validation accuracy and corresponding macro-F1.
+The 252 individual lexical trials are in \texttt{validation.csv} alongside
+the 17 frozen BGE trials listed in Table~\ref{tab:frozen_grid}.
+
+{\renewcommand{\arraystretch}{0.94}
+\setlength{\intextsep}{6pt}
+\input{generated/lexical_grid.tex}
+\input{generated/frozen_grid.tex}
+}
+
+Unscaled frozen SVM peaks at \(C=3\), and increasing it to 30 lowers
+validation accuracy by 0.94 points. Unscaled frozen LR peaks at \(C=30\).
+
+\clearpage
+\subsection{Neural training and saved representations}
+\label{app:training}
+
+Table~\ref{tab:epochs} reports every completed Banking77 epoch. It
+records fit cross-entropy and the four validation metrics separately.
+The decreasing fit loss at the final warm-start epoch coincides with a
+small decrease in validation accuracy, so epoch 4 remains the checkpoint
+used for test evaluation. Training times are local CPU measurements.
+
+\input{generated/epochs.tex}
+\input{generated/feature_files.tex}
+
+The nine HDF5 files bundle fit, validation and test sparse matrices for the
+selected lexical configurations. The three NumPy files store the same
+384-dimensional representation by split. Table~\ref{tab:feature_files}
+reports serialized sizes including metadata and sparse indices.
+
+\clearpage
+\subsection{Test uncertainty, calibration and timing}
+\label{app:diagnostics}
+
+Table~\ref{tab:test_diagnostics} gives a numeric interval for each test
+macro-F1 value in Figure~\ref{fig:banking-comparison}. The Brier score
+averages the squared error of the class probability vector, and ECE uses
+15 equal-width bins of top-label confidence. Lower values indicate lower
+measured probability error. Linear SVM decision scores have no
+probability-based entries.
+
+\input{generated/test_diagnostics.tex}
+
+Time covers the entire test split. Classical timings use already saved
+features and measure the classifier only. The fine-tuned timing includes
+the encoder and head forward pass. These scopes differ, so each timing
+should be interpreted within its own pipeline.
+
+\input{generated/paired_full.tex}
+
+The paired intervals describe the test-sample variation of differences
+between fitted models on shared resamples. The mean is calculated
+across the resampled test sets.
+
+\clearpage
+\subsection{Test scores for all 77 intents}
+\label{app:intents}
+
+Tables~\ref{tab:intents_1} and~\ref{tab:intents_2} give the selected
+fine-tuned model's test precision, recall, F1 and support for every Banking77
+intent. The tables follow the dataset's label order. Support is the number
+of gold test examples for an intent, which helps interpret how many
+predictions underlie each rate.
+
+\input{generated/intents_1.tex}
+\clearpage
+\input{generated/intents_2.tex}

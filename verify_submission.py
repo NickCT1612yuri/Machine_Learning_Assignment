@@ -8,7 +8,9 @@ import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, f1_score, precision_recall_fscore_support
+from sklearn.metrics import accuracy_score, precision_recall_fscore_support
+
+from modules.evaluation import scores
 
 ROOT=Path(__file__).resolve().parent
 
@@ -34,9 +36,8 @@ def verify_sources(root):
         assert hashlib.sha256(content.encode('utf-8')).hexdigest()==digest,filename
 
 
-def verify_cross_dataset(results):
+def verify_cross_dataset(directory):
     """Recompute every reported external-test score from its prediction file."""
-    directory = results/'cross_dataset'
     summary = directory/'comparison.csv'
     if not summary.exists():
         return None
@@ -74,32 +75,45 @@ def verify():
     for _,row in table.iterrows():
         pred=np.load(results/f'{row.family}_pred.npy')
         assert pred.shape==labels.shape
-        assert abs(accuracy_score(labels,pred)-row.accuracy)<1e-12
-        assert abs(f1_score(labels,pred,average='macro')-row.f1_macro)<1e-12
         probability=results/f'{row.family}_proba.npy'
+        p = None
         if probability.exists():
             p=np.load(probability)
             assert p.shape==(len(labels),77)
-            assert np.isfinite(p).all()
+            assert np.isfinite(p).all() and ((0 <= p) & (p <= 1)).all()
             np.testing.assert_allclose(p.sum(1),1,atol=1e-5)
             np.testing.assert_array_equal(p.argmax(1),pred)
+        actual = scores(labels, pred, p)
+        np.testing.assert_allclose(
+            list(actual.values()), [row[key] for key in actual], rtol=0, atol=1e-12,
+            equal_nan=True, err_msg=row.family,
+        )
         checks.append(dict(check='metrics and predictions',family=row.family,status='PASS'))
     manifest=json.loads((ROOT/'features/manifest.json').read_text())
     for filename,info in manifest.items():
         with (ROOT/'features'/filename).open('rb') as f:
             assert hashlib.file_digest(f,'sha256').hexdigest()==info['sha256']
     checks.append(dict(check='feature checksums',status='PASS'))
-    split=pd.read_csv(ROOT/'features/splits.csv')
-    sets={s:set(split[split.split==s].text_sha256) for s in ('fit','val','test')}
+    split=pd.read_csv(ROOT/'features/splits.csv', keep_default_na=False)
+    sets={}
+    for name in ('fit','val','test'):
+        rows = split[split.split == name]
+        hashes = rows.text.map(lambda text: hashlib.sha256(text.encode('utf-8')).hexdigest())
+        np.testing.assert_array_equal(hashes, rows.text_sha256)
+        np.testing.assert_array_equal(rows.row, np.arange(len(rows)))
+        np.testing.assert_array_equal(rows.label, np.load(ROOT/f'features/y_{name}.npy'))
+        sets[name] = set(hashes)
     assert not sets['fit']&sets['val']
     assert not sets['fit']&sets['test']
     assert not sets['val']&sets['test']
     checks.append(dict(check='exact text split separation',status='PASS'))
     verify_sources(ROOT)
     checks.append(dict(check='notebook/source equality',status='PASS'))
-    cross_count = verify_cross_dataset(results)
-    if cross_count is not None:
-        checks.append(dict(check='external dataset metrics from predictions',rows=cross_count,status='PASS'))
+    for name in ('cross_dataset', 'cross_dataset_full'):
+        cross_count = verify_cross_dataset(results/name)
+        if cross_count is not None:
+            checks.append(dict(check='external dataset metrics from predictions', study=name,
+                               rows=cross_count, status='PASS'))
     unresolved=[]
     local_check=ROOT/'reports/notebook_local_check.json'
     if local_check.exists():
@@ -110,12 +124,9 @@ def verify():
             checks.append(dict(check='local notebook quick execution',status='PASS'))
         else:
             unresolved.append('The current notebook still needs a local quick execution')
-    latex = ROOT/'reports/report/main.tex'
-    if latex.exists():
-        if not latex.with_suffix('.pdf').is_file():
-            unresolved.append('Compile and visually check reports/report/main.pdf')
-    else:
-        assert (ROOT/'reports/Banking77_Report.pdf').stat().st_size>10000
+    latex_pdf = ROOT/'reports/report/main.pdf'
+    if not latex_pdf.is_file():
+        unresolved.append('Include the compiled reports/report/main.pdf in the submission')
     team=json.loads((ROOT/'TEAM.json').read_text(encoding='utf-8'))
     for key in ('course_code','instructor','dataset_registration','collaboration_evidence','contribution_confirmation'):
         if key not in team:

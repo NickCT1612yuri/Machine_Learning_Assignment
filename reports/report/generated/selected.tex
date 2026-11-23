@@ -1,18 +1,18 @@
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \small
-\caption{Selected Banking77 configurations. Parameter is alpha for NB and C otherwise.}
+\caption{Banking77 validation winners. Parameter is alpha for NB and C otherwise.}
 \label{tab:selected}
 \begin{tabular}{@{}lccccrr@{}}
 \toprule
-Family & Tokenizer & Drop SW & Word & Char. & Param. & Val. Acc.\\
+\textbf{Family} & \textbf{Tokenizer} & \textbf{Stop words} & \textbf{Word} & \textbf{Char.} & \textbf{Param.} & \textbf{Val. Acc.}\\
 \midrule
-Word TF-IDF + NB & regex & No & 1–2 & — & 0.03 & 84.91\\
-Word TF-IDF + LR & regex & No & 1–2 & — & 16 & 88.38\\
-Word TF-IDF + SVM & regex & No & 1–1 & — & 1 & 88.45\\
-Hybrid TF-IDF + NB & regex & No & 1–2 & 3–5 & 0.03 & 86.38\\
-Hybrid TF-IDF + LR & regex & No & 1–2 & 3–5 & 64 & 89.19\\
-Hybrid TF-IDF + SVM & regex & No & 1–2 & 3–5 & 3 & 89.99\\
+Word TF-IDF + NB & regex & Keep & 1–2 & — & 0.03 & 84.91\\
+Word TF-IDF + LR & regex & Keep & 1–2 & — & 16 & 88.38\\
+Word TF-IDF + SVM & regex & Keep & 1 & — & 1 & 88.45\\
+Hybrid TF-IDF + NB & regex & Keep & 1–2 & 3–5 & 0.03 & 86.38\\
+Hybrid TF-IDF + LR & regex & Keep & 1–2 & 3–5 & 64 & 89.19\\
+Hybrid TF-IDF + SVM & regex & Keep & 1–2 & 3–5 & 3 & 89.99\\
 Character TF-IDF + NB & — & — & — & 3–5 & 0.03 & 85.31\\
 Character TF-IDF + LR & — & — & — & 3–5 & 64 & 88.72\\
 Character TF-IDF + SVM & — & — & — & 3–5 & 1 & 88.18\\

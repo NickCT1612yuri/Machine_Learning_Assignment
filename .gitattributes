@@ -1,3 +1,4 @@
 models/**/best.pt filter=lfs diff=lfs merge=lfs -text
 features/** -text
-notebooks/Banking77_Colab.ipynb -text
+notebooks/Banking77_Colab.ipynb -text whitespace=cr-at-eol
+requirements-lock.txt text eol=lf

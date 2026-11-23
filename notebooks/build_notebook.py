@@ -11,7 +11,7 @@ def cell(kind,text):
 
 sources={p.relative_to(ROOT).as_posix():p.read_text(encoding='utf-8') for p in sorted((ROOT/'modules').glob('*.py'))}
 sources.update({p.relative_to(ROOT).as_posix():p.read_text(encoding='utf-8') for p in sorted((ROOT/'tests').glob('*.py'))})
-for name in ('main.py','train_neural.py','finalize.py','build_report.py','report_appendices.py','verify_submission.py','TEAM.json','requirements.txt'):
+for name in ('main.py','train_neural.py','finalize.py','verify_submission.py','TEAM.json','requirements.txt'):
     if (ROOT/name).exists():sources[name]=(ROOT/name).read_text(encoding='utf-8')
 cells=[cell('markdown','''
 # Banking77 intent classification
@@ -64,7 +64,7 @@ BATCH_SIZE = 32
 LR_CANDIDATES = [2e-5]
 NEURAL_EPOCHS = 2 if QUICK else 10
 WARM_EPOCHS = 5
-TEAM_OVERRIDES = {}  # confirmed values to merge into TEAM.json before report generation
+TEAM_OVERRIDES = {}  # confirmed values to merge into TEAM.json before verification
 '''),cell('markdown','## 4. EDA and classical model selection'),cell('code','''
 import os, torch
 torch.set_num_threads(min(4,os.cpu_count() or 1))
@@ -112,11 +112,12 @@ try:
 except ImportError:
     print('Figures are saved in',OUT/'reports/figures')
 '''),cell('markdown','''
-## 7. Build the report and inspect deliverables
+## 7. Verify the run and retrieve the deliverables
 For a full run, TEAM.json supplies the confirmed course and group information. Update it before final submission.
 Sparse features are in features/*.h5; frozen BGE embeddings are in features/bge_*.npy.
 Reports, predictions and configurations are in reports/. Models and tokenizers are in models/.
 Runtime files are temporary; download the required files from the Files sidebar before disconnecting.
+The submitted PDF and its editable XeLaTeX sources are in `reports/report/` in the project checkout.
 '''),cell('code','''
 if not QUICK and set(FAMILIES)=={'tfidf','bge','finetune'}:
     team_path=Path('TEAM.json')
@@ -130,14 +131,15 @@ if not QUICK and set(FAMILIES)=={'tfidf','bge','finetune'}:
         hosted_colab=False
     Path('reports/execution_context.json').write_text(json.dumps(
         {'hosted_colab':hosted_colab,'mode':'full','completed_through':'training, selection, evaluation and diagnostics'},indent=2))
-    subprocess.check_call([sys.executable,'build_report.py'])
     subprocess.check_call([sys.executable,'verify_submission.py'])
-    print('Report:',Path('reports/Banking77_Report.pdf').resolve())
+    print('Verification:',Path('reports/verification.json').resolve())
 else:
-    print('Execution completed. Full report uses QUICK=False and all three FAMILIES.')
+    print('Execution completed. Full verification uses QUICK=False and all three FAMILIES.')
 ''')]
 nb=dict(cells=cells,nbformat=4,nbformat_minor=5,metadata=dict(
     kernelspec=dict(display_name='Python 3',language='python',name='python3'),
     language_info=dict(name='python'),colab=dict(provenance=[]),accelerator='GPU'))
-(ROOT/'notebooks/Banking77_Colab.ipynb').write_text(json.dumps(nb,indent=1,ensure_ascii=False),encoding='utf-8')
+(ROOT/'notebooks/Banking77_Colab.ipynb').write_text(
+    json.dumps(nb,indent=1,ensure_ascii=False),encoding='utf-8',newline='\r\n'
+)
 print('Notebook rebuilt')

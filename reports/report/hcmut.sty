@@ -1,4 +1,7 @@
 % HCMUT assignment report style (XeLaTeX).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hcmut}[HCMUT machine learning report layout]
+
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,array,float}
 \usepackage{graphicx,xcolor}
@@ -17,7 +20,9 @@
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{2}
 
-\setlength{\headheight}{30pt}
+% Allow for the logo and both lines while preserving the reference margins.
+\setlength{\headheight}{30.54pt}
+\addtolength{\headsep}{-0.54pt}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\raisebox{-0.3\height}{\includegraphics[height=9mm]{Images/bachkhoa_logo.png}}\hspace{2mm}%

@@ -1,0 +1,87 @@
+{
+  "dataset": "cornell-movie-review-data/rotten_tomatoes",
+  "dataset_revision": "aa13bc287fa6fcab6daf52f0dfb9994269ffea28",
+  "seed": 42,
+  "fit_cap": 2000,
+  "official_test": true,
+  "validation": "official",
+  "fit_validation_sha256": "c630ddb0fec1eff5e304ed2b877f0ef5ed9f2d4d2d71ed1e758a56211b4115ea",
+  "test_sha256": "8aaf7d97c96b4efc2626315244d540277b91773976dfdb363bc4c6015d4afdb7",
+  "bge_model": "BAAI/bge-small-en-v1.5",
+  "bge_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "block_params": {
+    "word_char_nb": {
+      "representation": "word_char",
+      "tokenizer": "regex",
+      "stop_words": false,
+      "max_ngram": 2,
+      "char_max": 5,
+      "classifier": "nb",
+      "param": 0.03
+    },
+    "word_char_logreg": {
+      "representation": "word_char",
+      "tokenizer": "regex",
+      "stop_words": false,
+      "max_ngram": 2,
+      "char_max": 5,
+      "classifier": "logreg",
+      "param": 64.0
+    },
+    "word_char_svm": {
+      "representation": "word_char",
+      "tokenizer": "regex",
+      "stop_words": false,
+      "max_ngram": 2,
+      "char_max": 5,
+      "classifier": "svm",
+      "param": 3.0
+    },
+    "bge_logreg": {
+      "representation": "bge",
+      "classifier": "logreg",
+      "param": 30,
+      "scale": false
+    },
+    "bge_svm": {
+      "representation": "bge",
+      "classifier": "svm",
+      "param": 3,
+      "scale": false
+    }
+  },
+  "class_labels": [
+    "neg",
+    "pos"
+  ],
+  "class_counts": {
+    "fit": [
+      1000,
+      1000
+    ],
+    "val": [
+      533,
+      533
+    ],
+    "test": [
+      533,
+      533
+    ]
+  },
+  "mean_fit_words": 18.823,
+  "removed_from_fit": 0,
+  "removed_from_val": 0,
+  "fine_tuning": {
+    "lr": 1e-05,
+    "max_epochs": 5,
+    "best_epoch": 3,
+    "batch_size": 32,
+    "token_budget": 64,
+    "patience": 3,
+    "validation_accuracy": 0.8480300187617261,
+    "validation_f1": 0.8480166441365327,
+    "selection": "validation accuracy, then macro-F1",
+    "initial_head_family": "bge_logreg",
+    "device": "cpu"
+  }
+}

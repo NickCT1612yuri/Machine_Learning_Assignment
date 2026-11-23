@@ -79,14 +79,23 @@
     },
     {
       "check": "external dataset metrics from predictions",
+      "study": "cross_dataset",
       "rows": 6,
+      "status": "PASS"
+    },
+    {
+      "check": "external dataset metrics from predictions",
+      "study": "cross_dataset_full",
+      "rows": 12,
+      "status": "PASS"
+    },
+    {
+      "check": "local notebook quick execution",
       "status": "PASS"
     }
   ],
   "technical_status": "PASS",
   "unverified_submission_items": [
-    "The current notebook still needs a local quick execution",
-    "Compile and visually check reports/report/main.pdf",
     "instructor",
     "dataset_registration",
     "collaboration_evidence",

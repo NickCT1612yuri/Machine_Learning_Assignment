@@ -14,7 +14,8 @@ import traceback
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-notebook=json.loads((ROOT/'notebooks/Banking77_Colab.ipynb').read_text(encoding='utf-8'))
+source=(ROOT/'notebooks/Banking77_Colab.ipynb').read_bytes()
+notebook=json.loads(source)
 folder=Path(tempfile.mkdtemp(prefix='banking77-notebook-'))
 os.chdir(folder)
 sys.path.insert(0,str(folder))
@@ -40,8 +41,8 @@ for item in notebook['cells']:
     item['execution_count']=count
     print(f'Cell {count}: {status}',flush=True)
     if status=='FAIL':break
-notebook['metadata']['local_check']=dict(status=status,folder=str(folder),mode='quick, 1 epoch, 1 LR, installation skipped',
-    notebook_sha256=hashlib.sha256((ROOT/'notebooks/Banking77_Colab.ipynb').read_bytes()).hexdigest())
+notebook['metadata']['local_check']=dict(status=status,mode='quick, 1 epoch, 1 LR, installation skipped',
+    notebook_sha256=hashlib.sha256(source).hexdigest())
 (ROOT/'notebooks/Banking77_Local_Check.executed.ipynb').write_text(json.dumps(notebook,indent=1,ensure_ascii=False),encoding='utf-8')
 (ROOT/'reports/notebook_local_check.json').write_text(json.dumps(notebook['metadata']['local_check'],indent=2),encoding='utf-8')
 if status=='FAIL':raise RuntimeError('Notebook local check failed; inspect saved executed notebook')

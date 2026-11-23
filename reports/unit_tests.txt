@@ -10,6 +10,6 @@ test_test_duplicates_removed_from_development_only (tests.test_pipeline.Pipeline
 test_vocabulary_comes_from_fit_split_only (tests.test_pipeline.PipelineTests.test_vocabulary_comes_from_fit_split_only) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 1.952s
+Ran 10 tests in 2.132s
 
 OK

@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Banking77 test macro-F1 intervals, probability metrics and prediction time.}
+\label{tab:test_diagnostics}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Family} & \textbf{Macro F1 (\%)} & \textbf{95\% interval (\%)} & \textbf{Brier} & \textbf{ECE} & \textbf{Time (ms)}\\
+\midrule
+Word TF-IDF + NB & 85.65 & [84.31, 86.79] & 0.20971 & 0.04364 & 28.14\\
+Word TF-IDF + LR & 89.18 & [87.93, 90.14] & 0.19143 & 0.13249 & 8.50\\
+Word TF-IDF + SVM & 89.09 & [87.88, 90.12] & — & — & 3.47\\
+Hybrid TF-IDF + NB & 89.14 & [87.94, 90.15] & 0.17481 & 0.06326 & 22.50\\
+Hybrid TF-IDF + LR & 91.07 & [89.92, 91.98] & 0.13432 & 0.02754 & 22.00\\
+Hybrid TF-IDF + SVM & 90.95 & [89.85, 91.84] & — & — & 24.05\\
+Character TF-IDF + NB & 86.36 & [85.00, 87.44] & 0.19996 & 0.05760 & 17.00\\
+Character TF-IDF + LR & 90.21 & [89.12, 91.22] & 0.15177 & 0.02950 & 12.96\\
+Character TF-IDF + SVM & 90.21 & [89.13, 91.18] & — & — & 14.28\\
+Frozen BGE + LR & 93.46 & [92.51, 94.27] & 0.11124 & 0.05751 & 15.33\\
+Frozen BGE + SVM & 93.32 & [92.36, 94.18] & — & — & 10.40\\
+Fine-tuned BGE & 93.78 & [92.88, 94.53] & 0.09686 & 0.01737 & 66,531.68\\
+\bottomrule
+\end{tabular}
+\end{table}

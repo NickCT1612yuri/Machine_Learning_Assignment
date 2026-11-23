@@ -1,0 +1,95 @@
+{
+  "dataset": "fancyzhx/ag_news",
+  "dataset_revision": "eb185aade064a813bc0b7f42de02595523103ca4",
+  "seed": 42,
+  "fit_cap": 2000,
+  "official_test": true,
+  "validation": "1000 stratified train rows",
+  "fit_validation_sha256": "8156c69519236c2205348f72f7071043c15f57fe8f928148ea75c48463f64308",
+  "test_sha256": "c3c45d7150555752be39ae2c07f946fa4b32144351f0c5f52d96e9b94af321ca",
+  "bge_model": "BAAI/bge-small-en-v1.5",
+  "bge_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "block_params": {
+    "word_char_nb": {
+      "representation": "word_char",
+      "tokenizer": "regex",
+      "stop_words": false,
+      "max_ngram": 2,
+      "char_max": 5,
+      "classifier": "nb",
+      "param": 0.03
+    },
+    "word_char_logreg": {
+      "representation": "word_char",
+      "tokenizer": "regex",
+      "stop_words": false,
+      "max_ngram": 2,
+      "char_max": 5,
+      "classifier": "logreg",
+      "param": 64.0
+    },
+    "word_char_svm": {
+      "representation": "word_char",
+      "tokenizer": "regex",
+      "stop_words": false,
+      "max_ngram": 2,
+      "char_max": 5,
+      "classifier": "svm",
+      "param": 3.0
+    },
+    "bge_logreg": {
+      "representation": "bge",
+      "classifier": "logreg",
+      "param": 30,
+      "scale": false
+    },
+    "bge_svm": {
+      "representation": "bge",
+      "classifier": "svm",
+      "param": 3,
+      "scale": false
+    }
+  },
+  "class_labels": [
+    "World",
+    "Sports",
+    "Business",
+    "Sci/Tech"
+  ],
+  "class_counts": {
+    "fit": [
+      500,
+      500,
+      500,
+      500
+    ],
+    "val": [
+      250,
+      250,
+      250,
+      250
+    ],
+    "test": [
+      1900,
+      1900,
+      1900,
+      1900
+    ]
+  },
+  "mean_fit_words": 37.9595,
+  "removed_from_fit": 20,
+  "removed_from_val": 0,
+  "fine_tuning": {
+    "lr": 1e-05,
+    "max_epochs": 5,
+    "best_epoch": 5,
+    "batch_size": 32,
+    "token_budget": 64,
+    "patience": 3,
+    "validation_accuracy": 0.914,
+    "validation_f1": 0.914117298558946,
+    "selection": "validation accuracy, then macro-F1",
+    "initial_head_family": "bge_logreg",
+    "device": "cpu"
+  }
+}

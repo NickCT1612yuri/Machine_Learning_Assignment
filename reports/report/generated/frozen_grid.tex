@@ -1,0 +1,29 @@
+\begin{table}[H]
+\centering
+\small
+\caption{All frozen BGE validation configurations. Scores are in percent.}
+\label{tab:frozen_grid}
+\begin{tabular}{@{}lcrrrrrr@{}}
+\toprule
+\textbf{Head} & \textbf{Scaled} & \textbf{C} & \textbf{Accuracy} & \textbf{Macro P} & \textbf{Macro R} & \textbf{Macro F1} & \textbf{Fit (s)}\\
+\midrule
+LR & No & 0.003 & 6.68 & 3.59 & 4.78 & 1.98 & 0.76\\
+LR & No & 0.03 & 58.21 & 61.00 & 51.77 & 48.07 & 0.55\\
+LR & No & 0.3 & 84.85 & 83.18 & 82.07 & 81.57 & 1.66\\
+LR & No & 3 & 91.26 & 91.88 & 90.94 & 91.12 & 3.16\\
+LR & No & 30 & 91.79 & 92.41 & 91.61 & 91.71 & 4.74\\
+LR & Yes & 0.0003 & 85.05 & 84.38 & 82.71 & 82.45 & 1.68\\
+LR & Yes & 0.003 & 91.12 & 91.85 & 90.94 & 91.09 & 2.65\\
+LR & Yes & 0.03 & 91.59 & 92.26 & 91.45 & 91.57 & 3.74\\
+LR & Yes & 0.3 & 91.52 & 92.12 & 91.57 & 91.63 & 2.89\\
+SVM & No & 0.003 & 79.64 & 77.75 & 75.81 & 74.45 & 23.38\\
+SVM & No & 0.03 & 86.25 & 86.74 & 84.75 & 84.75 & 20.18\\
+SVM & No & 0.3 & 90.72 & 91.51 & 90.51 & 90.64 & 18.96\\
+SVM & No & 3 & 92.06 & 92.57 & 91.80 & 91.87 & 20.09\\
+SVM & No & 30 & 91.12 & 91.64 & 91.26 & 91.23 & 25.01\\
+SVM & Yes & 0.0003 & 85.51 & 86.08 & 84.14 & 84.08 & 106.32\\
+SVM & Yes & 0.003 & 89.25 & 90.17 & 88.57 & 88.82 & 84.14\\
+SVM & Yes & 0.03 & 90.45 & 91.19 & 90.36 & 90.45 & 58.56\\
+\bottomrule
+\end{tabular}
+\end{table}

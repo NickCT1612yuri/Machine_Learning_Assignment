@@ -1,17 +1,17 @@
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \small
-\caption{Controlled hybrid-SVM ablations on Banking77 validation.}
+\caption{Controlled hybrid-SVM ablations on Banking77 validation. Scores are in percent.}
 \label{tab:ablations}
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Change from anchor & Accuracy (\%) & Macro F1 (\%) & F1 gap (pp)\\
+\textbf{Change from anchor} & \textbf{Accuracy} & \textbf{Macro P} & \textbf{Macro R} & \textbf{Macro F1} & \textbf{F1 gap (pp)}\\
 \midrule
-Anchor & 89.99 & 89.85 & +0.00\\
-Remove stop words & 87.58 & 87.19 & -2.66\\
-Whitespace & 89.19 & 89.19 & -0.66\\
-Unigrams & 87.92 & 87.49 & -2.36\\
-Word only & 88.05 & 87.69 & -2.16\\
+Anchor & 89.99 & 90.32 & 89.83 & 89.85 & +0.00\\
+Remove stop words & 87.58 & 87.47 & 87.38 & 87.19 & -2.66\\
+Whitespace & 89.19 & 89.73 & 89.20 & 89.19 & -0.66\\
+Unigrams & 87.92 & 88.00 & 87.52 & 87.49 & -2.36\\
+Word only & 88.05 & 88.47 & 87.52 & 87.69 & -2.16\\
 \bottomrule
 \end{tabular}
 \end{table}

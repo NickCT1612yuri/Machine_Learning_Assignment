@@ -1,10 +1,12 @@
 PYTHON ?= python
 LATEX ?= xelatex
 
-.PHONY: report
+.PHONY: report tables
 report: main.pdf
 
-main.pdf: main.tex titlepage.tex hcmut.sty sections/*.tex make_tables.py ../results/test_results.csv ../results/cross_dataset/comparison.csv
+tables:
 	$(PYTHON) make_tables.py
+
+main.pdf: tables
 	$(LATEX) -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex
 	$(LATEX) -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex

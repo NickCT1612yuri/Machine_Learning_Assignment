@@ -1,36 +1,63 @@
 \section{Data and exploratory analysis}
 
-\begin{table}[H]
+\subsection{Corpus and split integrity}
+
+We use the pinned MTEB Banking77 release \cite{banking-data}. The source has
+9,993 development queries and 3,076 official test queries. The development
+split is partitioned approximately 85/15 with label stratification and seed 42.
+After cleaning, six fit rows and one validation row are excluded for exact
+matches across partitions. The official test rows retain their order and
+membership. The split manifest records the cleaned text, label and text hash
+for every row.
+
+\begin{table}[htbp]
 \centering
-\caption{Banking77 dataset and the final experimental split.}
-{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.489\linewidth}P{0.451\linewidth}@{}}\toprule
-\textbf{Property} & \textbf{Observed value}\\\midrule
-Pinned source & mteb/banking77 on Hugging Face\\
-Source train / test rows & 9,993 / 3,076\\
-Final fit / validation / test & 8,488 / 1,498 / 3,076\\
-Labels & 77\\
-Fit examples per label & 30–159\\
-Missing or blank train / test & 0 / 0\\
-Within-source exact duplicates & 0 in train; 0 in test\\
-Cross-split exclusions & 6 fit rows; 1 validation row\\
-\bottomrule\end{tabular}}\par
+\small
+\caption{Banking77 split sizes and fit-corpus statistics.}
+\label{tab:banking-data}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Statistic} & \textbf{Value} \\
+\midrule
+Intent classes & 77 \\
+Fit / validation / test queries & 8,488 / 1,498 / 3,076 \\
+Fit queries per intent, min--max & 30--159 \\
+Blank or missing queries, train / test & 0 / 0 \\
+Within-split exact duplicates, train / test & 0 / 0 \\
+Words per fit query, mean / median / P95 / max & 11.97 / 10 / 29 / 79 \\
+Distinct word types in fit & 2,243 \\
+Fit word types observed once & 38.12\% \\
+Fit queries containing detected negation & 25.86\% \\
+\bottomrule
+\end{tabular}
 \end{table}
-\begin{figure}[H]\centering
-\includegraphics[width=.98\linewidth,height=0.325\textheight,keepaspectratio]{class_balance.pdf}
-\caption{Fit class counts, sorted by frequency. The imbalance is retained rather than corrected using test information.}\end{figure}
-The exact MTEB snapshot differs from some original Banking77 releases. Counts and scores should not be compared as if all releases use the same rows. Development rows are split 85/15 with stratification and seed 42. Exact cleaned-text matches against test are removed from development, then fit matches against validation are removed. Test order and membership remain unchanged.
 
-Overlap filtering uses text equality, not test labels. It does not eliminate semantic duplicates or establish that the public encoder never encountered benchmark content.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\linewidth]{class_balance.pdf}
+\caption{Fit queries by intent, sorted by class frequency.}
+\end{figure}
 
-\clearpage
-\subsection{Lengths and vocabulary}
+\subsection{Length, vocabulary and implications}
 
-\begin{figure}[H]\centering
-\includegraphics[width=.98\linewidth,height=0.3\textheight,keepaspectratio]{length.pdf}
-\caption{Most queries are short; a small tail contains longer requests.}\end{figure}
-\begin{figure}[H]\centering
-\includegraphics[width=.98\linewidth,height=0.35000000000000003\textheight,keepaspectratio]{frequencies.pdf}
-\caption{Frequent content words after removing standard English stop words for display only.}\end{figure}
-The fit corpus has 2,243 regex word types. Mean query length is 11.97 words, median 10, 95th percentile 29 and maximum 79. Singleton words account for 38.12\% of the vocabulary; 25.86\% of fit queries contain detected negation.
+Many intents have substantially fewer fit examples than the most frequent
+class, so a strong average accuracy can coexist with low recall for a particular
+intent. Query lengths are concentrated around a median of ten words
+(Figure~\ref{fig:eda}). Tokenizing with BGE gives a mean of 16.19 subwords
+and a 95th percentile of 36, including special tokens. The 64-token budget
+truncates 24 fit queries (0.28\%).
 
-Card, account, money and transfer occur across many labels. Useful distinctions therefore depend on context and combinations rather than one frequent noun. Word bigrams preserve local phrases, while character fragments can share evidence across word forms. Stop-word removal is tested because short function words and negation may matter for intent.
+Words such as \emph{card}, \emph{account} and \emph{transfer} appear often
+and can identify the service. Modifiers such as \emph{pending} or
+\emph{charged}, phrase order, and negation can carry the intent distinction.
+These observations motivate the word-bigram comparison and the controlled
+test of stop-word removal. The negation count uses a fixed marker list and
+does not distinguish the scope of each marker.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.96\linewidth]{eda_summary.pdf}
+\caption{Fit word-count distribution and frequent content words. Stop words are
+excluded from the frequency plot for readability.}
+\label{fig:eda}
+\end{figure}

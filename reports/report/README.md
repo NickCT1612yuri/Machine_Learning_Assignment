@@ -1,23 +1,22 @@
-# Report (LaTeX, HCMUT template)
+# Banking77 report
 
-The layout follows **main (6).pdf** and the
-[reference branch](https://github.com/NickCT1612yuri/Machine_Learning_Assignment/tree/nick/banking77-latex-report/reports/report).
+`main.tex` compiles `main.pdf` and includes the cover from `titlepage.tex`
+and the manuscript from `sections/`. `hcmut.sty` sets the A4 margins, ruled
+header and footer, and booktabs table style of the supplied `main (6).pdf`.
+`Images/` holds the HCMUT logo. `generated/` holds the tables and figures
+that `make_tables.py` builds from the saved experiment records.
+[Reference branch](https://github.com/NickCT1612yuri/Machine_Learning_Assignment/tree/nick/banking77-latex-report/reports/report).
 
-| Path | Purpose |
-| --- | --- |
-| main.tex | XeLaTeX entry point with Times New Roman and automatic contents |
-| hcmut.sty | A4 margins, logo header, ruled footer and table style |
-| titlepage.tex | Double blue cover frame and blank instructor and student fields |
-| sections/ | Named sections in the order used by the reference branch |
-| Images/ | HCMUT logo and group images |
-| generated/ | Tables and figures derived from measured results |
-| make_tables.py | Regenerate report assets from local results |
-| Makefile | Build main.pdf with XeLaTeX |
+Section 5.4 and Table 9 contain the official-test comparison for Banking77,
+AG News and Rotten Tomatoes. Appendix A contains the Banking77 validation
+tables, epoch history, test diagnostics and all 77 intent-level results.
+The full validation grid and per-model results are in `reports/results/`.
 
-Keep Images/, sections/ and generated/ next to main.tex. Fill the cover
-fields in titlepage.tex and the contribution table and evidence box in
-sections/08_team.tex. Compile with XeLaTeX and Times New Roman.
-Run make from the report folder, or run the following with XeLaTeX installed.
+## Build
+
+Install Times New Roman and XeLaTeX, then run `make` from `reports/report/`.
+The command regenerates tables and figures and runs XeLaTeX twice to resolve
+the contents and cross-references. In PowerShell, the equivalent commands are
 
 ~~~powershell
 python make_tables.py
@@ -25,6 +24,10 @@ xelatex -no-shell-escape -halt-on-error -interaction=nonstopmode main.tex
 xelatex -no-shell-escape -halt-on-error -interaction=nonstopmode main.tex
 ~~~
 
-The external table contains measured hybrid TF-IDF scores for NB, Logistic
-Regression and Linear SVM on AG News and Rotten Tomatoes. Banking77 results
-include all model families. External frozen and fine-tuned BGE scores are pending.
+With Tectonic and Times New Roman installed, run `python make_tables.py`
+followed by `tectonic --untrusted main.tex` from the same folder.
+
+## Submission fields
+
+Fill in the confirmed instructor and student details in `titlepage.tex`. Add
+the confirmed contributions and collaboration evidence in `sections/08_team.tex`.

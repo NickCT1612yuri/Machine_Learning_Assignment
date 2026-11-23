@@ -1,64 +1,82 @@
 \section{Discussion}
 
+\subsection{Where the Banking77 model fails}
 
+The errors in Table~\ref{tab:confusions} cluster around neighboring labels.
+For \emph{balance not updated after bank transfer}, recall is 75.00\% on
+40 test rows. Seven examples are classified as either \emph{transfer timing}
+or \emph{pending transfer}. These labels share the transfer topic and differ
+in which status the query implies. \emph{Pending transfer} itself has 74.36\%
+recall on 39 rows. Per-intent results are therefore important when an error
+would send the user to the wrong operational flow.
 
-\subsection{Confusion patterns}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.73\linewidth]{confusion_errors.pdf}
+\caption{Off-diagonal confusion counts for the selected Banking77 model.
+Axes use the intent IDs in the split manifest.}
+\label{fig:confusions}
+\end{figure}
 
-\begin{figure}[H]\centering
-\includegraphics[width=.98\linewidth,height=0.4625\textheight,keepaspectratio]{confusion.png}
-\caption{Confusion matrix of the validation-selected model; axes are the stored intent IDs.}\end{figure}
 \input{generated/confusions.tex}
-Several frequent mistakes concern adjacent states of the same service: pending transfer versus transfer timing, reverted versus failed top-up, or card arrival versus delivery estimate. The model often recognizes the banking topic while missing a narrower status distinction.
 
-The complete 77-class report and all misclassified queries are supplied separately. The matrix supports aggregate inspection; the next page examines concrete labels and utterances.
+Card delivery shows a similar boundary. The test query “How do I locate my
+card?” is labeled \emph{card arrival} and predicted as \emph{lost or stolen
+card}. The text leaves open whether the card has already been delivered.
+“When will I get my card?” is labeled \emph{card arrival} and predicted as
+\emph{card delivery estimate}. Each direction between these two delivery
+labels occurs four times on test. Handling such inputs in a support system
+could require a follow-up about which delivery state applies.
 
-\clearpage
-\subsection{Per-intent performance and example errors}
+On the 692 test queries with a detected negation marker, hybrid TF-IDF +
+SVM and fine-tuned BGE reach 89.45\% and 93.06\% accuracy. On the other
+2,384 queries they reach 91.40\% and 94.00\%. Accuracy falls for both
+in the marker subset, with a wider gap between models. The subset covers
+61 observed intents, and the detector flags surface tokens. The measured
+gap is conditional on the subset's label mix and the marker definition.
 
-\begin{table}[H]
-\centering
-\caption{Six lowest macro-F1 intent rows by class F1 for the selected checkpoint.}
-{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.451\linewidth}P{0.122\linewidth}P{0.122\linewidth}P{0.122\linewidth}P{0.122\linewidth}@{}}\toprule
-\textbf{Intent} & \textbf{Precision \%} & \textbf{Recall \%} & \textbf{F1 \%} & \textbf{N}\\\midrule
-balance\_not\_updated\_after\_bank\_transfer & 81.08 & 75.00 & 77.92 & 40\\
-pending\_transfer & 87.88 & 74.36 & 80.56 & 39\\
-transfer\_not\_received\_by\_recipient & 83.33 & 89.74 & 86.42 & 39\\
-transfer\_timing & 80.85 & 95.00 & 87.36 & 40\\
-card\_arrival & 87.50 & 87.50 & 87.50 & 40\\
-declined\_transfer & 96.97 & 80.00 & 87.67 & 40\\
-\bottomrule\end{tabular}}\par
-\end{table}
-Example 1: “How do I locate my card?”\\
-True: card\_arrival. Predicted: lost\_or\_stolen\_card.\\
-The location request can mean tracking an undelivered card or finding a card already possessed by its owner. Delivery/possession context is implicit, while the annotation selects arrival.
+\subsection{Model trade-offs and probability quality}
 
-Example 2: “When will I get my card?”\\
-True: card\_arrival. Predicted: card\_delivery\_estimate.\\
-Arrival and estimated delivery share timing language. The wrong label is close to the intended service, but the fine-grained distinction is still an evaluation error.
+Hybrid TF-IDF is a CPU-friendly option with interpretable feature weights.
+Its vocabulary is tied to the training corpus, and its word and character
+windows capture only local context. Frozen BGE uses the same 384-dimensional
+vectors for multiple heads and closes most of the macro-F1 gap between
+hybrid TF-IDF and end-to-end tuning on Banking77. Its encoder adds inference
+work for new texts. Fine-tuning adapts the representation to the label set
+and gives the strongest Banking77 validation score. It requires encoder
+training and a task-specific checkpoint for each dataset.
 
-Example 3: “How long does a card delivery take?”\\
-True: card\_arrival. Predicted: card\_delivery\_estimate.\\
-The same boundary appears in another phrasing. More explicit status context or annotation guidance may help, but the shown test errors must not become a new tuning set.
+The warm Banking77 run takes 82.36 minutes for training and validation on
+the local CPU. The test forward pass takes 66.53 seconds across 3,076
+queries. Classical prediction timers cover classifiers operating on saved
+features. Extraction time is needed for an end-to-end speed comparison.
 
-Examples are taken in test-file order, not selected to support an improvement claim. High aggregate performance can hide weaker recall for balance updates and pending transfers. Any follow-up improvement needs a fresh evaluation sample.
+Fine-tuned BGE gives a multiclass Brier score of 0.09686 and a 15-bin
+top-label expected calibration error (ECE) of 0.01737. Frozen BGE + LR has
+0.11124 and 0.05751, respectively. Both metrics decrease for the selected
+neural model on Banking77. ECE depends on the binning and confidence
+distribution.
 
-\clearpage
-\subsection{Computation and probability quality}
+\subsection{Limitations}
 
-\begin{table}[H]
-\centering
-\caption{Strengths and costs of the three representation approaches.}
-{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.207\linewidth}P{0.357\linewidth}P{0.376\linewidth}@{}}\toprule
-\textbf{Approach} & \textbf{Strength} & \textbf{Cost or limitation}\\\midrule
-TF-IDF & Fast sparse classifiers; interpretable lexical features & Limited semantic transfer; large sparse vocabularies\\
-Frozen BGE & Reusable dense vectors; strong small heads & Encoder extraction and pretrained-weight dependency\\
-Fine-tuned BGE & Task-adapted representations; best validation ranking & CPU training and checkpoint storage; small gain over frozen\\
-\bottomrule\end{tabular}}\par
-\end{table}
-The selected warm candidate required 82.36 minutes for its training/validation loop on CPU. This timer excludes model loading and data preparation. The raw candidate has 120.35 minutes through its last completed validation epoch. These are local measurements, not predictions for a Colab GPU.
+The reported models use one development split and one training seed.
+Bootstrap resampling of held-out queries covers variability due to test
+sampling for fixed models. Variation due to a new split, another seed or
+additional hyperparameter search remains unknown. Earlier iterations of
+the project inspected the public Banking77 test set. Evaluation on future
+queries would require an independent test sample.
 
-Neural test forward time is 66.53 seconds for 3,076 queries. Classical prediction times are measured on already extracted features and are around hundredths of a second. They omit encoder/vectorizer extraction and therefore are not directly comparable end-to-end latency figures. timing\_scope records the distinction.
+Exact overlap filtering cannot account for paraphrases or determine what a
+public encoder saw during pretraining. The closed-set benchmark also assigns
+one of the 77 intents to every query. Real interactions can involve multiple
+intents, missing context or requests outside the label inventory.
 
-The neural probability estimates have test Brier score 0.09686 and 15-bin ECE 0.01737. Frozen BGE + LR has Brier 0.11124 and ECE 0.05751. These are descriptive probability-quality measures; they do not alter model selection. No probabilities or calibration scores are invented for Linear SVM.
-
-A practical choice depends on the value of the modest neural gain relative to training, inference and storage costs. Frozen BGE + a linear head is a strong alternative when repeated encoder training is inconvenient.
+The external comparison caps fit data at 2,000 rows per corpus. It measures
+how a configuration developed for Banking77 behaves in two other domains
+under that budget. Input length, label granularity, training examples per
+class and hyperparameter suitability vary together. The 64-token BGE limit is
+exceeded by 759 of 7,600 AG News test inputs and 1 of 1,066 Rotten Tomatoes
+inputs. The fine-tuned model makes more errors among the longer AG News
+inputs (13.70\% versus 10.76\%). Length, topic and truncation can all
+affect this split. The comparison of three corpora provides evidence about
+these tasks, with no estimate of variability across new domains.
