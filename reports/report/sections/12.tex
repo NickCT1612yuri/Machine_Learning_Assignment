@@ -1,0 +1,14 @@
+\section*{6.1 Neural training and checkpoint choice}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.254\linewidth}P{0.150\linewidth}P{0.094\linewidth}P{0.122\linewidth}P{0.160\linewidth}P{0.160\linewidth}@{}}\toprule
+\textbf{Initialization} & \textbf{Encoder LR} & \textbf{Cap} & \textbf{Best epoch} & \textbf{Val Acc \%} & \textbf{Val F1 \%}\\\midrule
+Random head & 2e-05 & 10 & 8 & 90.39 & 90.43\\
+Warm LR head & 1e-05 & 5 & 4 & 92.59 & 92.40\\
+\bottomrule\end{tabular}}\par
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.3625\textheight,keepaspectratio]{training.pdf}
+\caption{Fit loss and validation Accuracy across completed epochs.}\end{figure}
+The warm model peaks at epoch 4: 92.59\% validation Accuracy and 92.40\% macro-F1. Its epoch-5 Accuracy drops to 92.32\%; the earlier checkpoint is therefore restored. This illustrates why the final epoch is not automatically the best model.
+
+The random-head run was interrupted during epoch 10. Nine fully evaluated epochs are available; the best saved checkpoint is epoch 8. No metric is reported for the unfinished epoch. The warm run completed all five planned epochs.
+
+Before held-out evaluation, the selected checkpoint is loaded from disk and its validation probabilities are compared with the saved selection-time probabilities. The measured maximum absolute difference is 0.0 on this CPU run. Test evaluation occurs only after neural selection.

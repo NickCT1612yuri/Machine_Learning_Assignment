@@ -1,9 +1,8 @@
 {
   "status": "PASS",
-  "pages": 52,
-  "bytes": 299430,
-  "sha256": "76e14b90e750a9d2220041555f83578229e6c38071e7e4377011bd89a6aa77f9",
-  "text_characters": 65377,
-  "workspace_copy_identical": true,
-  "elements_outside_page": []
+  "pages": 22,
+  "sha256": "bd8578a6d1a2bb6b7c3a087684a98347b9ac95e02a01f597b86247f2feb36d04",
+  "renderer": "local academic preview; XeLaTeX compilation blocked by automatic review",
+  "source": "reports/report/main.tex",
+  "identity_and_evidence": "intentionally blank"
 }

@@ -1,0 +1,16 @@
+\section*{8. Confusion analysis}
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.4625\textheight,keepaspectratio]{confusion.png}
+\caption{Confusion matrix of the validation-selected model; axes are the stored intent IDs.}\end{figure}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.414\linewidth}P{0.414\linewidth}P{0.113\linewidth}@{}}\toprule
+\textbf{True intent} & \textbf{Predicted intent} & \textbf{Count}\\\midrule
+pending\_transfer & transfer\_timing & 4\\
+top\_up\_reverted & top\_up\_failed & 4\\
+card\_arrival & card\_delivery\_estimate & 4\\
+card\_delivery\_estimate & card\_arrival & 4\\
+balance\_not\_updated\_after\_bank\_transfer & transfer\_timing & 4\\
+balance\_not\_updated\_after\_bank\_transfer & pending\_transfer & 3\\
+\bottomrule\end{tabular}}\par
+Several frequent mistakes concern adjacent states of the same service: pending transfer versus transfer timing, reverted versus failed top-up, or card arrival versus delivery estimate. The model often recognizes the banking topic while missing a narrower status distinction.
+
+The complete 77-class report and all misclassified queries are supplied separately. The matrix supports aggregate inspection; the next page examines concrete labels and utterances.

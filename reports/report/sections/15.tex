@@ -1,0 +1,21 @@
+\section*{7.2 Controlled ablations and uncertainty}
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.35000000000000003\textheight,keepaspectratio]{ablation.pdf}
+\caption{Each variant changes one preprocessing setting from a fixed hybrid SVM anchor.}\end{figure}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.508\linewidth}P{0.216\linewidth}P{0.216\linewidth}@{}}\toprule
+\textbf{Variant} & \textbf{Val Acc \%} & \textbf{Val F1 \%}\\\midrule
+anchor & 89.99 & 89.85\\
+remove\_stop\_words & 87.58 & 87.19\\
+whitespace & 89.19 & 89.19\\
+unigrams & 87.92 & 87.49\\
+word\_only & 88.05 & 87.69\\
+\bottomrule\end{tabular}}\par
+The anchor uses regex tokenization, retained stop words, word 1–2 grams, character 3–5 grams and C=3. Removing stop words reduces macro-F1 by 2.66 percentage points; changing to unigrams reduces it by 2.36 points. These are controlled observations on one split. Removing the character block changes both information and feature norm, so it is not a geometry-independent causal test.
+
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.357\linewidth}P{0.235\linewidth}P{0.348\linewidth}@{}}\toprule
+\textbf{Neural minus baseline} & \textbf{Mean F1 gap (pp)} & \textbf{95\% paired interval (pp)}\\\midrule
+word\_char\_svm & +2.86 & [+1.98, +3.70]\\
+bge\_logreg & +0.32 & [-0.13, +0.75]\\
+bge\_svm & +0.46 & [-0.04, +0.95]\\
+\bottomrule\end{tabular}}\par
+The neural improvement over frozen BGE is small, and both paired intervals include zero. The observed ordering is therefore not a strong claim of superiority under test resampling. The lexical-to-semantic difference is more pronounced.

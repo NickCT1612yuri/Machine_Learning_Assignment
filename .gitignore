@@ -6,6 +6,7 @@ __pycache__/
 notebooks/*.executed.ipynb
 reports/preview_page_*.png
 reports/layout_contact*.png
+reports/report/preview_*.png
 WORK_STATUS.md
 complete_work.py
 resume_baselines.py

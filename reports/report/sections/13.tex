@@ -1,0 +1,18 @@
+\section*{7. Experimental protocol and metrics}
+A total of 269 classical configurations (252 lexical and 17 frozen-feature heads) and two neural candidates were examined. The same fit/validation/test partitions are used throughout. Configuration selection and deployment-family selection maximize validation Accuracy, breaking ties with macro-F1.
+
+\[\mathrm{Accuracy}=\frac{\#\mathrm{correct}}{N},\qquad F_{1,k}=\frac{2P_kR_k}{P_k+R_k}\]
+\[\mathrm{Macro\mbox{-}F1}=\frac{1}{77}\sum_{k=1}^{77}F_{1,k}\]
+Precision, recall and F1 are averaged over intent classes. Undefined divisions use zero. Macro-F1 averages class-level F1 values, not the harmonic mean of macro precision and macro recall. It complements Accuracy when class sizes differ.
+
+For uncertainty, 1,000 shared test bootstrap resamples are generated with seed 42. Percentile intervals describe test-sampling variation conditional on the fitted models. Paired differences use the same resamples for both models. These intervals exclude variation from training seeds, model search and pretraining.
+
+Earlier project iterations inspected this public test set. The final comparison follows validation-based selection, but the test is not an untouched confirmatory sample across the entire project history. No subsequent model selection is made from the errors shown below.
+
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.282\linewidth}P{0.658\linewidth}@{}}\toprule
+\textbf{Audit} & \textbf{Recorded check}\\\midrule
+Selection & Saved configurations match restored validation scores\\
+Persistence & Feature shapes, finite values, CSR labels and dense unit norms\\
+Convergence & Selected iterative solvers checked against iteration limits\\
+Inference & Checkpoint restoration and saved predictions verified\\
+\bottomrule\end{tabular}}\par

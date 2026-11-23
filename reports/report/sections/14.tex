@@ -1,0 +1,20 @@
+\section*{7.1 Held-out comparison}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.338\linewidth}P{0.150\linewidth}P{0.150\linewidth}P{0.150\linewidth}P{0.150\linewidth}@{}}\toprule
+\textbf{Family} & \textbf{Acc \%} & \textbf{Macro P \%} & \textbf{Macro R \%} & \textbf{Macro F1 \%}\\\midrule
+word\_nb & 85.73 & 86.38 & 85.72 & 85.65\\
+word\_logreg & 89.17 & 89.64 & 89.17 & 89.18\\
+word\_svm & 89.11 & 89.55 & 89.10 & 89.09\\
+word\_char\_nb & 89.17 & 89.56 & 89.17 & 89.14\\
+word\_char\_logreg & 91.06 & 91.44 & 91.06 & 91.07\\
+word\_char\_svm & 90.96 & 91.21 & 90.96 & 90.95\\
+char\_nb & 86.44 & 86.79 & 86.44 & 86.36\\
+char\_logreg & 90.21 & 90.58 & 90.21 & 90.21\\
+char\_svm & 90.25 & 90.50 & 90.24 & 90.21\\
+bge\_logreg & 93.47 & 93.77 & 93.46 & 93.46\\
+bge\_svm & 93.34 & 93.63 & 93.33 & 93.32\\
+finetuned\_bge & 93.79 & 94.03 & 93.78 & 93.78\\
+\bottomrule\end{tabular}}\par
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.3125\textheight,keepaspectratio]{comparison.pdf}
+\caption{Test macro-F1 and bootstrap intervals. The plotting order follows validation, not test ranking.}\end{figure}
+Fine-tuned BGE is selected by validation and reaches 93.79\% test Accuracy and 93.78\% macro-F1. The validation-selected lexical family is hybrid TF-IDF + SVM (90.96\% Accuracy); the selected frozen family is BGE + SVM (93.34\%). Frozen BGE + LR reaches 93.47\% test Accuracy, but its lower validation ranking is retained in the selection record.

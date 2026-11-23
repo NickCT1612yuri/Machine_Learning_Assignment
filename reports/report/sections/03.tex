@@ -1,0 +1,18 @@
+\section*{1. Problem and assignment coverage}
+Given a customer query, predict one of 77 known banking intents. This is single-label, closed-set classification. Several intents concern the same service but differ in status, direction or timing, making Banking77 more demanding than broad topic recognition [1,2].
+
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.329\linewidth}P{0.611\linewidth}@{}}\toprule
+\textbf{Brief requirement} & \textbf{Implementation}\\\midrule
+Diverse text dataset & Banking77; 77 intent classes and over 13,000 source queries\\
+EDA & Class counts, word lengths, vocabulary and frequent words\\
+Traditional representation & Word/character TF-IDF and their concatenation\\
+Modern representation & 384-dimensional frozen BGE-small CLS embeddings\\
+Save and reuse features & Sparse HDF5 and dense NumPy files, loaded before fitting\\
+Configurable pipeline & Tokenization, stop words, n-grams, padding and classifiers\\
+Comparison and analysis & Validation search, held-out metrics, ablations and errors\\
+Deep-learning extension & Joint encoder/head fine-tuning with validation selection\\
+Deliverables & Colab notebook, modules, PDF, features and result files\\
+\bottomrule\end{tabular}}\par
+Research questions: Do character features improve a word baseline? Do frozen semantic vectors improve lexical features? Does supervised adaptation justify its additional computation? The report prioritizes these questions; exhaustive grids and all class reports remain in the supplied CSV files.
+
+The brief allocates 40\% to the traditional pipeline, 25\% to experiments and analysis, 20\% to reporting, 10\% to deliverables and 5\% to collaboration. Deep learning and GitHub publication offer separate bonuses. No minimum Accuracy is specified [7].

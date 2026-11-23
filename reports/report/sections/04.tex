@@ -1,0 +1,12 @@
+\section*{2. Background and model objectives}
+TF-IDF assigns greater weight to terms that are frequent in one query but less common across fit documents. With sublinear term frequency and smoothed inverse document frequency [3],
+
+\[w_{t,d}=(1+\log \mathrm{tf}_{t,d})\left[\log\frac{1+N}{1+\mathrm{df}_t}+1\right]\]
+Each word or character block is L2-normalized. Terms observed in fewer than two fit documents are removed. A hybrid vector concatenates two independently normalized blocks; its norm is sqrt(2) when both blocks are nonzero.
+
+Multinomial NB predicts the class maximizing log P(k) plus the weighted log feature likelihoods. Additive smoothing alpha prevents zero likelihoods. TF-IDF supplies fractional feature weights, so NB is an empirical baseline rather than a literal count-generating model.
+
+Logistic Regression learns 77 linear class scores and minimizes regularized multinomial cross-entropy. Softmax converts the scores to probabilities. Linear SVM instead fits one-versus-rest squared-hinge objectives and predicts the largest class score. Larger C weakens regularization. Linear SVM does not produce calibrated probabilities.
+
+\[p(y=k\mid x)=\frac{\exp(w_k^T x+b_k)}{\sum_c\exp(w_c^T x+b_c)}\]
+Frozen embeddings reuse a pretrained encoder without gradient updates. Fine-tuning uses task labels to adapt both its representations and the classification head. These approaches are compared under the same data split, rather than assuming a neural model must be better.

@@ -27,7 +27,7 @@ Public data and model
 
 Upload `notebooks/Banking77_Colab.ipynb` to [Google Colab](https://colab.research.google.com/). Select a GPU runtime and choose **Runtime → Run all**. The notebook contains the source, installs dependencies and downloads public data/model weights. It does not require a personal cloud drive.
 
-Deliverables: [PDF report](reports/Banking77_Report.pdf), [editable report](reports/Banking77_Report.md), [Colab notebook](notebooks/Banking77_Colab.ipynb). After this branch is published, [open it directly in Colab](https://colab.research.google.com/github/NickCT1612yuri/Machine_Learning_Assignment/blob/feature/banking77-final/notebooks/Banking77_Colab.ipynb).
+Deliverables: [compact PDF preview](reports/Banking77_Report.pdf), [editable XeLaTeX source](reports/report/main.tex), [Colab notebook](notebooks/Banking77_Colab.ipynb). The 22-page preview uses a local renderer; actual LaTeX compilation was blocked by automatic review of unexpected compiler telemetry. See [report build notes](reports/report/README.md). After this branch is published, [open it directly in Colab](https://colab.research.google.com/github/NickCT1612yuri/Machine_Learning_Assignment/blob/feature/banking77-final/notebooks/Banking77_Colab.ipynb).
 
 Default `QUICK=False` runs the full experiment. For an initial check, set `QUICK=True`; it reduces data and epochs and writes to `.smoke/`. `FAMILIES`, `REPRESENTATIONS`, `TOKENIZERS`, `STOP_WORD_OPTIONS`, `CLASSIFIERS`, `PADDING`, `BATCH_SIZE`, `LR_CANDIDATES` and `NEURAL_EPOCHS` are configured in one cell. Full reproduction uses the default values. Runtime depends on CPU/GPU allocation.
 
@@ -60,7 +60,7 @@ For cached offline execution, set `HF_HOME` to your Hugging Face cache directory
 | `features/` | Selected sparse `.h5`, frozen BGE `.npy`, labels, split manifest and checksums |
 | `models/` | Fitted vectorizers/classifiers and neural checkpoints |
 | `reports/Banking77_Report.pdf` | Generated scientific report |
-| `reports/Banking77_Report.md` | Editable report text |
+| `reports/report/main.tex` | Compact editable XeLaTeX source; sections and figures in the same folder |
 | `reports/results/` | Validation grids, selections, test predictions, metrics, ablations and error analysis |
 | `reports/verification.json` | Technical verification and unconfirmed submission items |
 | `TEAM.json` | Course, member and submission declarations |

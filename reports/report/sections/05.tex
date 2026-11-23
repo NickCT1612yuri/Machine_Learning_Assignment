@@ -1,0 +1,18 @@
+\section*{3. Dataset and quality control}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.489\linewidth}P{0.451\linewidth}@{}}\toprule
+\textbf{Property} & \textbf{Observed value}\\\midrule
+Pinned source & mteb/banking77 on Hugging Face\\
+Source train / test rows & 9,993 / 3,076\\
+Final fit / validation / test & 8,488 / 1,498 / 3,076\\
+Labels & 77\\
+Fit examples per label & 30–159\\
+Missing or blank train / test & 0 / 0\\
+Within-source exact duplicates & 0 in train; 0 in test\\
+Cross-split exclusions & 6 fit rows; 1 validation row\\
+\bottomrule\end{tabular}}\par
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.325\textheight,keepaspectratio]{class_balance.pdf}
+\caption{Fit class counts, sorted by frequency. The imbalance is retained rather than corrected using test information.}\end{figure}
+The exact MTEB snapshot differs from some original Banking77 releases. Counts and scores should not be compared as if all releases use the same rows. Development rows are split 85/15 with stratification and seed 42. Exact cleaned-text matches against test are removed from development, then fit matches against validation are removed. Test order and membership remain unchanged.
+
+Overlap filtering uses text equality, not test labels. It does not eliminate semantic duplicates or establish that the public encoder never encountered benchmark content.

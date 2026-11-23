@@ -1,0 +1,19 @@
+\section*{9.1 Reproducibility and deliverables}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.404\linewidth}P{0.536\linewidth}@{}}\toprule
+\textbf{Location} & \textbf{Contents}\\\midrule
+notebooks/Banking77\_Colab.ipynb & Frontend: installations, configuration, public downloads and execution\\
+modules/ & Data, feature extraction, classifiers, fine-tuning and evaluation\\
+features/ & Saved .h5/.npy features, labels, split manifest and checksums\\
+models/ & Fitted classifiers; selected neural weights, configuration and tokenizer\\
+reports/results/ & Validation grid, selections, predictions, intervals and error reports\\
+reports/report/ & Editable LaTeX source and report figures\\
+\bottomrule\end{tabular}}\par
+Colab workflow: open the supplied notebook, select a GPU if available and choose Runtime → Run all. The notebook installs dependencies and downloads the pinned public dataset and encoder. It does not mount a personal Drive. QUICK=True provides a reduced execution check; the benchmark uses QUICK=False.
+
+Local execution uses main.py --stage search, train\_neural.py --lr 2e-5 --epochs 10, and finalize.py. finalize.py trains the warm candidate and selects the neural model before evaluation. predict.py accepts a new query and uses the validation-selected deployment family.
+
+Ten unit tests, numerical prediction checks and a local quick-mode execution of notebook cells passed. Installation was skipped in that local check because dependencies were already installed. Hosted Colab Run all remains unverified; local execution is not presented as a hosted test.
+
+Dataset revision: 18072d2685ea682290f7b8924d94c62acc19c0b2.\\
+Encoder revision: 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a.\\
+Recorded runtime: Python 3.13.5, scikit-learn 1.7.0, PyTorch 2.10.0 and Transformers 5.17.0. Full versions are stored in run.json.

@@ -1,0 +1,10 @@
+\section*{3.1 Exploratory analysis}
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.3\textheight,keepaspectratio]{length.pdf}
+\caption{Most queries are short; a small tail contains longer requests.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.35000000000000003\textheight,keepaspectratio]{frequencies.pdf}
+\caption{Frequent content words after removing standard English stop words for display only.}\end{figure}
+The fit corpus has 2,243 regex word types. Mean query length is 11.97 words, median 10, 95th percentile 29 and maximum 79. Singleton words account for 38.12\% of the vocabulary; 25.86\% of fit queries contain detected negation.
+
+Card, account, money and transfer occur across many labels. Useful distinctions therefore depend on context and combinations rather than one frequent noun. Word bigrams preserve local phrases, while character fragments can share evidence across word forms. Stop-word removal is tested because short function words and negation may matter for intent.
