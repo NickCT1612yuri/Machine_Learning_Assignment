@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Test comparison in percent. Banking77 uses 8,488 fit examples. AG News and Rotten Tomatoes use 2,000 fit examples each and official test splits of 7,600 and 1,066 examples.}
+\label{tab:cross_dataset}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Dataset & Family & Accuracy & Macro P & Macro R & Macro F1\\
+\midrule
+Banking77 & Hybrid TF-IDF + NB & 89.17 & 89.56 & 89.17 & 89.14\\
+Banking77 & Hybrid TF-IDF + LR & 91.06 & 91.44 & 91.06 & 91.07\\
+Banking77 & Hybrid TF-IDF + SVM & 90.96 & 91.21 & 90.96 & 90.95\\
+AG News & Hybrid TF-IDF + NB & 86.87 & 86.81 & 86.87 & 86.82\\
+AG News & Hybrid TF-IDF + LR & 85.75 & 85.68 & 85.75 & 85.70\\
+AG News & Hybrid TF-IDF + SVM & 85.91 & 85.84 & 85.91 & 85.86\\
+Rotten Tomatoes & Hybrid TF-IDF + NB & 74.39 & 74.45 & 74.39 & 74.37\\
+Rotten Tomatoes & Hybrid TF-IDF + LR & 72.42 & 72.42 & 72.42 & 72.42\\
+Rotten Tomatoes & Hybrid TF-IDF + SVM & 71.29 & 71.29 & 71.29 & 71.29\\
+\bottomrule
+\end{tabular}
+\end{table}

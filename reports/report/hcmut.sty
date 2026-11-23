@@ -1,15 +1,29 @@
-\usepackage{fontspec}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
-\usepackage[a4paper,left=30mm,right=20mm,top=27mm,bottom=25mm]{geometry}
-\usepackage{amsmath,amssymb,graphicx,booktabs,array,float,fancyhdr}
+% HCMUT assignment report style (XeLaTeX).
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,float}
+\usepackage{graphicx,xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[a4paper,left=30mm,right=20mm,top=30mm,bottom=25mm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit}
+\usepackage{fancyhdr}
+\usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
-\setlength{\parindent}{0pt}\setlength{\parskip}{0.6em}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\renewcommand{\arraystretch}{1.12}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-\renewcommand{\arraystretch}{1.2}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small Ho Chi Minh City University of Technology}
-\fancyhead[R]{\small Faculty of CSE}
-\fancyfoot[L]{\footnotesize Machine Learning --- Task 2: Text Classification}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\setlength{\headheight}{30pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\raisebox{-0.3\height}{\includegraphics[height=9mm]{Images/bachkhoa_logo.png}}\hspace{2mm}%
+  \small\begin{tabular}[b]{@{}l@{}}Ho Chi Minh City University of Technology\\Faculty of Computer Science and Engineering\end{tabular}}
+\fancyfoot[L]{\footnotesize Machine Learning Assignment --- Task 2: Text Classification}
 \fancyfoot[R]{\footnotesize Page \thepage}
-\setlength{\headheight}{15pt}
-\graphicspath{{figures/}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{}

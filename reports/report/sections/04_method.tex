@@ -1,0 +1,110 @@
+\section{Methodology}
+
+\label{sec:method}
+
+\subsection{Pipeline and saved representations}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.44999999999999996\textheight,keepaspectratio]{pipeline.png}
+\caption{Three experimental branches share cleaned data and fixed partitions. Learning uses fit data; validation selects; test evaluates.}\end{figure}
+For each lexical family, the chosen fit-trained vectorizer transforms all three partitions. The resulting CSR matrices are stored in HDF5 groups containing data, indices, indptr, shape and labels. The final classifier is fitted to the matrices read back from those files.
+
+Frozen BGE embeddings are written as float32 .npy arrays and reloaded for Logistic Regression and Linear SVM. Their rows remain aligned with y\_fit.npy, y\_val.npy and y\_test.npy. The neural branch instead saves a selected model checkpoint, local encoder configuration and tokenizer.
+
+\begin{table}[H]
+\centering
+\caption{Saved features and model artifacts.}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.301\linewidth}P{0.639\linewidth}@{}}\toprule
+\textbf{Representation} & \textbf{Storage and output}\\\midrule
+Selected lexical features & 9 .h5 files; fit/validation/test CSR matrices\\
+Frozen BGE & bge\_fit.npy, bge\_val.npy, bge\_test.npy; 384 columns\\
+Labels and identity & labels.json, y\_*.npy, splits.csv, manifest.json\\
+Reusable models & Vectorizers/classifiers plus neural weights and tokenizer\\
+\bottomrule\end{tabular}}\par
+\end{table}
+
+\clearpage
+\subsection{Preprocessing and split integrity}
+
+Cleaning repairs HTML entities, removes markup and backslashes, and collapses whitespace. Missing or empty cleaned text is excluded and counted. Text casing is retained for the pretrained tokenizer; classical vectorizers apply lowercase internally. Stemming and lemmatization are not applied.
+
+\begin{table}[H]
+\centering
+\caption{Configurable preprocessing.}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.301\linewidth}P{0.639\linewidth}@{}}\toprule
+\textbf{Setting} & \textbf{Options or rule}\\\midrule
+Word tokenizer & Regex tokens retaining contractions; whitespace split\\
+Stop words & Retain or remove scikit-learn English stop words\\
+Word n-grams & Unigrams or unigrams+bigrams\\
+Character n-grams & char\_wb 3–5; pure-character alternative 3–6\\
+Document frequency & min\_df = 2; fitted only on fit data\\
+BGE tokenization & Pinned pretrained tokenizer; truncation at 64 tokens\\
+Padding & Dynamic or fixed; attention masks retained\\
+\bottomrule\end{tabular}}\par
+\end{table}
+A subword audit found mean length 16.19 tokens, P95 36 and maximum 98, including special tokens. Only 24 fit queries (0.28\%) exceed the 64-token budget. A measured dynamic/fixed-padding check verifies numerical agreement on the same sampled texts.
+
+Vocabulary, IDF values and optional StandardScaler parameters are learned exclusively from fit rows. Validation is used to select configurations and checkpoints. Test labels are used for the final comparison after checkpoint selection.
+
+features/splits.csv records row order, cleaned text, labels and text SHA-256. A separate training fingerprint covers fit/validation texts, labels and the label mapping. Feature-file hashes support integrity checks after serialization.
+
+\subsection{Traditional feature search}
+
+The search evaluates word-only, character-only and hybrid TF-IDF. Word and hybrid branches each use 2 tokenizers × 2 stop-word options × 2 word n-gram ranges. The character branch compares maximum character n-gram lengths 5 and 6.
+
+\begin{table}[H]
+\centering
+\caption{Lexical classifier search.}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.310\linewidth}P{0.630\linewidth}@{}}\toprule
+\textbf{Classifier} & \textbf{Searched hyperparameters}\\\midrule
+Multinomial NB & alpha: 0.01, 0.03, 0.1, 0.3, 1, 3\\
+Logistic Regression & C: 1, 4, 16, 64; max\_iter: 2000\\
+Linear SVM & C: 0.1, 0.3, 1, 3; max\_iter: 5000\\
+\bottomrule\end{tabular}}\par
+\end{table}
+
+Word-only and hybrid each have eight preprocessing settings. The character-only representation has two. The three classifier grids total 14 values per setting, giving \(18 \times 14=252\) lexical configurations. The frozen encoder contributes another 17, for 269 classical configurations overall.
+
+\clearpage
+\subsection{Frozen BGE-small representations}
+
+BAAI/bge-small-en-v1.5 is a pretrained English sentence encoder \cite{bge}. It has a 384-dimensional hidden representation, 12 Transformer layers and 12 attention heads. The experiment uses the final CLS state followed by L2 normalization. The encoder runs in evaluation/inference mode with fixed parameters.
+
+\[x=\frac{h_{\mathrm{CLS}}}{\|h_{\mathrm{CLS}}\|_2},\qquad x\in\mathbb{R}^{384}\]
+\begin{table}[H]
+\centering
+\caption{Scale-aware regularization grid for frozen embeddings.}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.357\linewidth}P{0.583\linewidth}@{}}\toprule
+\textbf{Linear head} & \textbf{Scale-aware C search}\\\midrule
+Unscaled LR and SVM & 0.003, 0.03, 0.3, 3, 30\\
+StandardScaler + LR & 0.0003, 0.003, 0.03, 0.3\\
+StandardScaler + SVM & 0.0003, 0.003, 0.03\\
+\bottomrule\end{tabular}}\par
+\end{table}
+Seventeen configurations are tested. The smaller standardized-feature ranges account for a change in geometry and avoid impractical SVM solve times under weak regularization. Any scaler is fitted to fit vectors only. NB is excluded because dense BGE features can be negative.
+
+The frozen vectors are saved and read back before head fitting, satisfying the feature-persistence requirement independently of the deep-learning extension. Training and inference can reuse one encoder extraction across several small heads.
+
+\subsection{Supervised fine-tuning}
+
+The supervised extension attaches dropout (0.1) and a 77-way linear head to BGE-small. Both the encoder and head receive gradients from the same cross-entropy objective. The encoder therefore learns a representation for the 77 banking labels.
+
+\[z=W\operatorname{Dropout}(h_\theta(t))+b,\qquad\mathcal{L}=-\log p(y\mid t)\]
+\begin{table}[H]
+\centering
+\caption{Neural training parameters.}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.367\linewidth}P{0.573\linewidth}@{}}\toprule
+\textbf{Training component} & \textbf{Configuration}\\\midrule
+Optimizer & AdamW; weight decay 0.01\\
+Encoder learning rate & 2e-5 for random head; 1e-5 for warm head\\
+Head learning rate & Five times the encoder learning rate\\
+Schedule & 10\% linear warm-up, then linear decay\\
+Batch / maximum length & 32 queries / 64 tokens\\
+Gradient clipping & Global norm 1.0\\
+Checkpoint / patience & Validation Accuracy, then macro-F1 / 3 epochs\\
+Seed / local device & 42 / CPU\\
+\bottomrule\end{tabular}}\par
+\end{table}
+The warm candidate uses normalized CLS and initializes its head from the fit-trained frozen-BGE Logistic Regression. If a scaler is present, it is absorbed into the head using W\_new = W/s and b\_new = b − W\_new*mu. Its initial validation Accuracy is 91.79\%, matching the frozen LR. Encoder and head are subsequently updated jointly.
+
+The two candidates differ in initialization, normalization and learning rate, so their comparison does not isolate one causal factor or prove a globally optimal architecture.

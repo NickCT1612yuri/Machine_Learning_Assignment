@@ -1,0 +1,64 @@
+\section{Discussion}
+
+
+
+\subsection{Confusion patterns}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.4625\textheight,keepaspectratio]{confusion.png}
+\caption{Confusion matrix of the validation-selected model; axes are the stored intent IDs.}\end{figure}
+\input{generated/confusions.tex}
+Several frequent mistakes concern adjacent states of the same service: pending transfer versus transfer timing, reverted versus failed top-up, or card arrival versus delivery estimate. The model often recognizes the banking topic while missing a narrower status distinction.
+
+The complete 77-class report and all misclassified queries are supplied separately. The matrix supports aggregate inspection; the next page examines concrete labels and utterances.
+
+\clearpage
+\subsection{Per-intent performance and example errors}
+
+\begin{table}[H]
+\centering
+\caption{Six lowest macro-F1 intent rows by class F1 for the selected checkpoint.}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.451\linewidth}P{0.122\linewidth}P{0.122\linewidth}P{0.122\linewidth}P{0.122\linewidth}@{}}\toprule
+\textbf{Intent} & \textbf{Precision \%} & \textbf{Recall \%} & \textbf{F1 \%} & \textbf{N}\\\midrule
+balance\_not\_updated\_after\_bank\_transfer & 81.08 & 75.00 & 77.92 & 40\\
+pending\_transfer & 87.88 & 74.36 & 80.56 & 39\\
+transfer\_not\_received\_by\_recipient & 83.33 & 89.74 & 86.42 & 39\\
+transfer\_timing & 80.85 & 95.00 & 87.36 & 40\\
+card\_arrival & 87.50 & 87.50 & 87.50 & 40\\
+declined\_transfer & 96.97 & 80.00 & 87.67 & 40\\
+\bottomrule\end{tabular}}\par
+\end{table}
+Example 1: “How do I locate my card?”\\
+True: card\_arrival. Predicted: lost\_or\_stolen\_card.\\
+The location request can mean tracking an undelivered card or finding a card already possessed by its owner. Delivery/possession context is implicit, while the annotation selects arrival.
+
+Example 2: “When will I get my card?”\\
+True: card\_arrival. Predicted: card\_delivery\_estimate.\\
+Arrival and estimated delivery share timing language. The wrong label is close to the intended service, but the fine-grained distinction is still an evaluation error.
+
+Example 3: “How long does a card delivery take?”\\
+True: card\_arrival. Predicted: card\_delivery\_estimate.\\
+The same boundary appears in another phrasing. More explicit status context or annotation guidance may help, but the shown test errors must not become a new tuning set.
+
+Examples are taken in test-file order, not selected to support an improvement claim. High aggregate performance can hide weaker recall for balance updates and pending transfers. Any follow-up improvement needs a fresh evaluation sample.
+
+\clearpage
+\subsection{Computation and probability quality}
+
+\begin{table}[H]
+\centering
+\caption{Strengths and costs of the three representation approaches.}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.207\linewidth}P{0.357\linewidth}P{0.376\linewidth}@{}}\toprule
+\textbf{Approach} & \textbf{Strength} & \textbf{Cost or limitation}\\\midrule
+TF-IDF & Fast sparse classifiers; interpretable lexical features & Limited semantic transfer; large sparse vocabularies\\
+Frozen BGE & Reusable dense vectors; strong small heads & Encoder extraction and pretrained-weight dependency\\
+Fine-tuned BGE & Task-adapted representations; best validation ranking & CPU training and checkpoint storage; small gain over frozen\\
+\bottomrule\end{tabular}}\par
+\end{table}
+The selected warm candidate required 82.36 minutes for its training/validation loop on CPU. This timer excludes model loading and data preparation. The raw candidate has 120.35 minutes through its last completed validation epoch. These are local measurements, not predictions for a Colab GPU.
+
+Neural test forward time is 66.53 seconds for 3,076 queries. Classical prediction times are measured on already extracted features and are around hundredths of a second. They omit encoder/vectorizer extraction and therefore are not directly comparable end-to-end latency figures. timing\_scope records the distinction.
+
+The neural probability estimates have test Brier score 0.09686 and 15-bin ECE 0.01737. Frozen BGE + LR has Brier 0.11124 and ECE 0.05751. These are descriptive probability-quality measures; they do not alter model selection. No probabilities or calibration scores are invented for Linear SVM.
+
+A practical choice depends on the value of the modest neural gain relative to training, inference and storage costs. Frozen BGE + a linear head is a strong alternative when repeated encoder training is inconvenient.

@@ -19,8 +19,8 @@
     }
   ],
   "dataset_registration": "Pending confirmation by the group",
-  "collaboration_evidence": "Verified public Git history is attached in reports/evidence/git_collaboration.csv and README.md; author identity mapping and contribution percentages require group confirmation",
+  "collaboration_evidence": "",
   "course_code_source": "https://mybk.hcmut.edu.vn/bksi/vi/blog/danh-muc-mon-trung",
-  "contribution_confirmation": "Blank fields intentionally reserved for group completion",
+  "contribution_confirmation": "",
   "group_name": ""
 }

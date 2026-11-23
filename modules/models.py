@@ -2,7 +2,6 @@
 import random
 
 import numpy as np
-import torch
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import make_pipeline
@@ -13,6 +12,8 @@ from .config import SEED
 
 
 def seed_everything(seed: int = SEED):
+    import torch
+
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)

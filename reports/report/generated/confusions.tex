@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Six frequent off-diagonal errors of the selected Banking77 model.}
+\label{tab:confusions}
+\begin{tabular}{@{}P{.46\linewidth}P{.35\linewidth}r@{}}
+\toprule
+True intent & Predicted intent & Count\\
+\midrule
+pending transfer & transfer timing & 4\\
+top up reverted & top up failed & 4\\
+card arrival & card delivery estimate & 4\\
+card delivery estimate & card arrival & 4\\
+balance not updated after bank transfer & transfer timing & 4\\
+balance not updated after bank transfer & pending transfer & 3\\
+\bottomrule
+\end{tabular}
+\end{table}

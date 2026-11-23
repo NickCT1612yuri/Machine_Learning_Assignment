@@ -1,8 +1,0 @@
-{
-  "status": "PASS",
-  "pages": 22,
-  "sha256": "bd8578a6d1a2bb6b7c3a087684a98347b9ac95e02a01f597b86247f2feb36d04",
-  "renderer": "local academic preview; XeLaTeX compilation blocked by automatic review",
-  "source": "reports/report/main.tex",
-  "identity_and_evidence": "intentionally blank"
-}

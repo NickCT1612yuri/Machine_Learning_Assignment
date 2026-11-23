@@ -1,0 +1,67 @@
+\section{Results}
+
+\label{sec:results}
+
+\subsection{Validation selection and neural training}
+
+\input{generated/selected.tex}
+
+\begin{table}[H]
+\centering
+\caption{Validation accuracy and macro-F1 at the selected neural epochs.}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.254\linewidth}P{0.150\linewidth}P{0.094\linewidth}P{0.122\linewidth}P{0.160\linewidth}P{0.160\linewidth}@{}}\toprule
+\textbf{Initialization} & \textbf{Encoder LR} & \textbf{Cap} & \textbf{Best epoch} & \textbf{Val Acc \%} & \textbf{Val F1 \%}\\\midrule
+Random head & 2e-05 & 10 & 8 & 90.39 & 90.43\\
+Warm LR head & 1e-05 & 5 & 4 & 92.59 & 92.40\\
+\bottomrule\end{tabular}}\par
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.3625\textheight,keepaspectratio]{training.pdf}
+\caption{Fit loss and validation Accuracy across completed epochs.}\end{figure}
+The warm model peaks at epoch 4: 92.59\% validation Accuracy and 92.40\% macro-F1. Its epoch-5 Accuracy drops to 92.32\%; the earlier checkpoint is therefore restored. This illustrates why the final epoch is not automatically the best model.
+
+The random-head run was interrupted during epoch 10. Nine fully evaluated epochs are available; the best saved checkpoint is epoch 8. No metric is reported for the unfinished epoch. The warm run completed all five planned epochs.
+
+Before held-out evaluation, the selected checkpoint is loaded from disk and its validation probabilities are compared with the saved selection-time probabilities. The measured maximum absolute difference is 0.0 on this CPU run. Test evaluation occurs only after neural selection.
+
+\clearpage
+\subsection{Banking77 test comparison}
+
+\input{generated/banking_test.tex}
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.3125\textheight,keepaspectratio]{comparison.pdf}
+\caption{Test macro-F1 and bootstrap intervals. The plotting order follows validation, not test ranking.}\end{figure}
+Fine-tuned BGE is selected by validation and reaches 93.79\% test Accuracy and 93.78\% macro-F1. The validation-selected lexical family is hybrid TF-IDF + SVM (90.96\% Accuracy); the selected frozen family is BGE + SVM (93.34\%). Frozen BGE + LR reaches 93.47\% test Accuracy, but its lower validation ranking is retained in the selection record.
+
+\clearpage
+\subsection{Controlled preprocessing ablations}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth,height=0.35000000000000003\textheight,keepaspectratio]{ablation.pdf}
+\caption{Each variant changes one preprocessing setting from a fixed hybrid SVM anchor.}\end{figure}
+\input{generated/ablations.tex}
+The anchor uses regex tokenization, retained stop words, word 1–2 grams, character 3–5 grams and C=3. Removing stop words reduces macro-F1 by 2.66 percentage points; changing to unigrams reduces it by 2.36 points. These are controlled observations on one split. Removing the character block changes both information and feature norm, so it is not a geometry-independent causal test.
+
+\begin{table}[H]
+\centering
+\caption{Paired bootstrap macro-F1 differences on Banking77 test.}
+{\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}P{0.357\linewidth}P{0.235\linewidth}P{0.348\linewidth}@{}}\toprule
+\textbf{Neural minus baseline} & \textbf{Mean F1 gap (pp)} & \textbf{95\% paired interval (pp)}\\\midrule
+word\_char\_svm & +2.86 & [+1.98, +3.70]\\
+bge\_logreg & +0.32 & [-0.13, +0.75]\\
+bge\_svm & +0.46 & [-0.04, +0.95]\\
+\bottomrule\end{tabular}}\par
+\end{table}
+The neural improvement over frozen BGE is small, and both paired intervals include zero. The observed ordering is therefore not a strong claim of superiority under test resampling. The lexical-to-semantic difference is more pronounced.
+
+\clearpage
+\subsection{Comparison across corpora}
+
+\label{sec:cross}
+\input{generated/cross_dataset.tex}
+
+On the 2,000-example fit budget, hybrid TF-IDF + Naive Bayes reaches 86.82\% macro-F1 on AG News and 74.37\% on Rotten Tomatoes. It leads the three evaluated lexical heads on both external datasets. The ordering changes on Banking77, where hybrid SVM and LR reach about 91\% macro-F1 and NB reaches 89.14\%. These rankings describe the fixed configurations inherited from Banking77. A new validation search per dataset could change them.
+
+In AG News \cite{agnews}, topic-specific names and terms can directly indicate the class. Sentiment on Rotten Tomatoes \cite{rotten} can depend on negation, contrast, context and which part of a movie is being praised. Short lexical fragments can miss those cues. This is a plausible explanation, since the experiment varies neither label definition nor linguistic composition independently.
+
+The external runs use less fit data than Banking77 and have different label counts and test sizes. Treat the numerical differences as benchmark outcomes under these conditions. The current external table covers TF-IDF with NB, LR and SVM. Frozen and fine-tuned BGE scores remain unmeasured on those two corpora, so the table does not support a cross-corpus conclusion about semantic encoders.

@@ -1,0 +1,34 @@
+\section{Background}
+
+TF-IDF assigns greater weight to terms that are frequent in one query but less common across fit documents. With sublinear term frequency and smoothed inverse document frequency \cite{tfidf},
+
+\[w_{t,d}=(1+\log \mathrm{tf}_{t,d})\left[\log\frac{1+N}{1+\mathrm{df}_t}+1\right]\]
+Each word or character block is L2-normalized. Terms observed in fewer than two fit documents are removed. A hybrid vector concatenates two independently normalized blocks. Its norm is \(\sqrt{2}\) when both blocks are nonzero.
+
+\subsection{Classical classifiers}
+
+Multinomial Naive Bayes uses the score \(\log P(k)+\sum_j x_j\log\theta_{kj}\), where \(k\) is the class and \(x_j\) is the input weight of feature \(j\). Additive smoothing estimates each class-conditional likelihood as
+\[
+\theta_{kj}=\frac{\alpha+\sum_{i:y_i=k}x_{ij}}
+                    {\alpha D+\sum_{l=1}^D\sum_{i:y_i=k}x_{il}},
+\]
+where \(D\) denotes the feature count. TF-IDF supplies fractional weights, so the count model is an approximation.
+
+Logistic Regression learns 77 linear class scores and minimizes regularized multinomial cross-entropy. Softmax converts the scores to probabilities. Linear SVM instead fits one-versus-rest squared-hinge objectives and predicts the largest class score. Larger C weakens regularization. Linear SVM does not produce calibrated probabilities.
+
+\[p(y=k\mid x)=\frac{\exp(w_k^T x+b_k)}{\sum_c\exp(w_c^T x+b_c)}\]
+\subsection{Pretrained encoder and supervised adaptation}
+
+Frozen embeddings reuse BGE-small without gradient updates \cite{bge}. Fine-tuning uses task labels to adapt both its representations and classification head. The shared data split permits a direct comparison of the fitted pipelines.
+
+\subsection{Evaluation metrics}
+
+For \(K\) classes,
+\[
+\mathrm{Accuracy} = \frac{\#\mathrm{correct}}{N},\quad
+F_{1,k} = \frac{2P_kR_k}{P_k+R_k},\quad
+\mathrm{Macro\text{-}F1} = \frac{1}{K}\sum_{k=1}^K F_{1,k}.
+\]
+Precision, recall and F1 are averaged over intent classes. Undefined divisions use zero. Macro-F1 averages 77 class-level F1 values. Averaging first and taking the harmonic mean yields a different metric. It complements Accuracy when class sizes differ.
+
+For uncertainty, 1,000 shared test bootstrap resamples are generated with seed 42. Percentile intervals describe test-sampling variation conditional on the fitted models. Paired differences use the same resamples for both models. These intervals exclude variation from training seeds, model search and pretraining.

@@ -1,0 +1,5 @@
+\begin{abstract}
+
+This study compares lexical and semantic representations for 77-class English banking intent classification. Word, character and hybrid TF-IDF are evaluated with Multinomial Naive Bayes, Logistic Regression and Linear SVM. Frozen BGE-small vectors are saved as NumPy arrays and read back by linear classifiers. A supervised Transformer extension jointly adapts the encoder and a classification head. The study uses 8,488 fit, 1,498 validation and 3,076 test queries, with exact cross-split overlaps removed from development. Validation accuracy selects 11 classical representatives from 269 configurations and one trained Transformer from two candidates. Macro-F1 breaks ties. The selected fine-tuned BGE reaches 93.79\% test Accuracy and 93.78\% macro-F1. An external comparison tests the lexical models on news-topic and movie-sentiment classification. The full evaluation records are distributed with the source.
+
+\end{abstract}

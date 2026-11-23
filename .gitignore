@@ -7,6 +7,11 @@ notebooks/*.executed.ipynb
 reports/preview_page_*.png
 reports/layout_contact*.png
 reports/report/preview_*.png
+reports/report/*.aux
+reports/report/*.out
+reports/report/*.toc
+reports/report/*.xdv
+reports/report/*.synctex.gz
 WORK_STATUS.md
 complete_work.py
 resume_baselines.py

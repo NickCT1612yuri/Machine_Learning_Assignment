@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, f1_score
+from sklearn.metrics import accuracy_score, f1_score, precision_recall_fscore_support
 
 ROOT=Path(__file__).resolve().parent
 
@@ -32,6 +32,33 @@ def verify_sources(root):
             continue  # runtime course/member metadata is intentionally editable
         content=(root/filename).read_text(encoding='utf-8')
         assert hashlib.sha256(content.encode('utf-8')).hexdigest()==digest,filename
+
+
+def verify_cross_dataset(results):
+    """Recompute every reported external-test score from its prediction file."""
+    directory = results/'cross_dataset'
+    summary = directory/'comparison.csv'
+    if not summary.exists():
+        return None
+    table = pd.read_csv(summary)
+    assert set(table.dataset) == {'ag_news', 'rotten_tomatoes'}
+    assert not table.duplicated(['dataset', 'family']).any()
+    for name, rows in table.groupby('dataset'):
+        pred = pd.read_csv(directory/f'{name}_predictions.csv')
+        assert set(rows.family) == set(pred.columns) - {'label'}
+        for row in rows.itertuples():
+            assert len(pred) == row.n_test
+            classes = np.arange(row.classes)
+            assert np.array_equal(np.unique(pred.label), classes)
+            assert np.isin(pred[row.family], classes).all()
+            p, r, f, _ = precision_recall_fscore_support(
+                pred.label, pred[row.family], labels=classes, average='macro', zero_division=0
+            )
+            np.testing.assert_allclose(
+                [accuracy_score(pred.label, pred[row.family]), p, r, f],
+                [row.accuracy, row.precision_macro, row.recall_macro, row.f1_macro], atol=1e-12,
+            )
+    return len(table)
 
 
 def verify():
@@ -70,16 +97,26 @@ def verify():
     checks.append(dict(check='exact text split separation',status='PASS'))
     verify_sources(ROOT)
     checks.append(dict(check='notebook/source equality',status='PASS'))
+    cross_count = verify_cross_dataset(results)
+    if cross_count is not None:
+        checks.append(dict(check='external dataset metrics from predictions',rows=cross_count,status='PASS'))
+    unresolved=[]
     local_check=ROOT/'reports/notebook_local_check.json'
     if local_check.exists():
         execution=json.loads(local_check.read_text())
         assert execution['status']=='PASS'
-        assert execution['notebook_sha256']==hashlib.sha256((ROOT/'notebooks/Banking77_Colab.ipynb').read_bytes()).hexdigest()
-        checks.append(dict(check='local notebook quick execution',status='PASS'))
-    report=ROOT/'reports/Banking77_Report.pdf'
-    assert report.stat().st_size>10000
+        notebook_digest = hashlib.sha256((ROOT/'notebooks/Banking77_Colab.ipynb').read_bytes()).hexdigest()
+        if execution['notebook_sha256'] == notebook_digest:
+            checks.append(dict(check='local notebook quick execution',status='PASS'))
+        else:
+            unresolved.append('The current notebook still needs a local quick execution')
+    latex = ROOT/'reports/report/main.tex'
+    if latex.exists():
+        if not latex.with_suffix('.pdf').is_file():
+            unresolved.append('Compile and visually check reports/report/main.pdf')
+    else:
+        assert (ROOT/'reports/Banking77_Report.pdf').stat().st_size>10000
     team=json.loads((ROOT/'TEAM.json').read_text(encoding='utf-8'))
-    unresolved=[]
     for key in ('course_code','instructor','dataset_registration','collaboration_evidence','contribution_confirmation'):
         if key not in team:
             continue

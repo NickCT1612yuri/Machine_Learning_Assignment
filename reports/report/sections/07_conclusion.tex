@@ -1,0 +1,9 @@
+\section{Conclusion and limitations}
+
+The study implements all technical stages of Task 2: text EDA, configurable preprocessing, traditional and modern feature extraction, serialized feature reuse, model selection and comparative evaluation. It also supplies a jointly trained Transformer extension.
+
+Character features improve the selected lexical baseline on validation. Frozen BGE vectors provide a larger improvement over lexical features. Warm-start fine-tuning raises the selected neural validation Accuracy to 92.59\% and achieves 93.79\% test Accuracy with 93.78\% macro-F1. Its advantage over frozen BGE is modest and is not statistically decisive under the paired bootstrap intervals.
+
+The experiment uses one split and training seed, a finite search and nine completed epochs for the random-head run. Exact-match filtering cannot detect paraphrases across splits. The degree of pretraining exposure is unknown, and the same public test set was inspected in previous project iterations. Bootstrap intervals quantify test resampling of fitted models. External scores also depend on the 2,000-example fit budget and on the choice to retain the Banking77 classifier settings. These conditions limit conclusions about other seeds, unseen intents and real banking traffic.
+
+Future work should use another held-out sample, repeat training across seeds and examine status-related annotation boundaries. Larger encoders, contrastive adaptation or calibrated decision policies are possible experiments, not demonstrated improvements in this report.

@@ -1,5 +1,8 @@
 {
-  "report": "generated",
-  "technical_pipeline": "completed",
-  "notebook": "locally executed in quick mode"
+  "report": "HCMUT XeLaTeX source and generated tables/figures verified statically",
+  "pdf_compilation": "pending",
+  "banking77": "verified stored test predictions, features, splits and checkpoints",
+  "external_datasets": "six verified and reproduced hybrid TF-IDF runs",
+  "external_bge": "pending",
+  "notebook": "source and cell syntax checked, earlier notebook quick execution recorded"
 }

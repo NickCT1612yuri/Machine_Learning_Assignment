@@ -9,7 +9,7 @@ Course metadata is maintained in `TEAM.json`. Instructor and student information
 | | | | |
 | | | | |
 
-Course code is CO3117, verified against HCMUT's course mapping. Instructor details remain in `TEAM.json` for group confirmation. Verifiable public Git contribution records are attached in `reports/evidence/`.
+Course code is CO3117, verified against HCMUT's course mapping. Instructor details remain in `TEAM.json` for group confirmation. Add confirmed group photos and records under `reports/evidence/`.
 
 ## Experiment
 
@@ -27,7 +27,7 @@ Public data and model
 
 Upload `notebooks/Banking77_Colab.ipynb` to [Google Colab](https://colab.research.google.com/). Select a GPU runtime and choose **Runtime → Run all**. The notebook contains the source, installs dependencies and downloads public data/model weights. It does not require a personal cloud drive.
 
-Deliverables: [compact PDF preview](reports/Banking77_Report.pdf), [editable XeLaTeX source](reports/report/main.tex), [Colab notebook](notebooks/Banking77_Colab.ipynb). The 22-page preview uses a local renderer; actual LaTeX compilation was blocked by automatic review of unexpected compiler telemetry. See [report build notes](reports/report/README.md). After this branch is published, [open it directly in Colab](https://colab.research.google.com/github/NickCT1612yuri/Machine_Learning_Assignment/blob/feature/banking77-final/notebooks/Banking77_Colab.ipynb).
+The [LaTeX report](reports/report/) uses the supplied HCMUT format. Build reports/report/main.pdf with XeLaTeX as described in the [report README](reports/report/README.md). The Colab notebook runs the main Banking77 benchmark.
 
 Default `QUICK=False` runs the full experiment. For an initial check, set `QUICK=True`; it reduces data and epochs and writes to `.smoke/`. `FAMILIES`, `REPRESENTATIONS`, `TOKENIZERS`, `STOP_WORD_OPTIONS`, `CLASSIFIERS`, `PADDING`, `BATCH_SIZE`, `LR_CANDIDATES` and `NEURAL_EPOCHS` are configured in one cell. Full reproduction uses the default values. Runtime depends on CPU/GPU allocation.
 
@@ -42,7 +42,6 @@ python main.py --stage search
 python train_neural.py --lr 2e-5 --epochs 10
 python finalize.py
 python notebooks/build_notebook.py
-python build_report.py
 python verify_submission.py
 python predict.py "My bank transfer is still pending"
 ```
@@ -59,7 +58,6 @@ For cached offline execution, set `HF_HOME` to your Hugging Face cache directory
 | `modules/` | Data, features, model training, evaluation and diagnostics |
 | `features/` | Selected sparse `.h5`, frozen BGE `.npy`, labels, split manifest and checksums |
 | `models/` | Fitted vectorizers/classifiers and neural checkpoints |
-| `reports/Banking77_Report.pdf` | Generated scientific report |
 | `reports/report/main.tex` | Compact editable XeLaTeX source; sections and figures in the same folder |
 | `reports/results/` | Validation grids, selections, test predictions, metrics, ablations and error analysis |
 | `reports/verification.json` | Technical verification and unconfirmed submission items |
@@ -73,3 +71,5 @@ Extracted features, predictions and fitted classifiers are included with this br
 Rebuild the notebook after source changes. Generate the report from completed experiment records, then run `verify_submission.py`. The test set was inspected in earlier project iterations, and the report documents this history. Single-seed results and bootstrap intervals do not quantify training-seed variation.
 
 Confirm dataset registration with the instructor. Instructor, group and student fields in `TEAM.json` are intentionally blank; fill them with confirmed information before submission. Attach genuine collaboration evidence and confirm contribution percentages. Direct hosted Colab execution must be confirmed independently of local execution checks. `reports/verification.json` records these items separately from the technical checks.
+
+The external study reuses the three selected hybrid TF-IDF configurations on AG News and Rotten Tomatoes with 2,000 fit rows each and their official test splits. Run python run_cross_dataset.py to reproduce it. For a local cache, pass --cache-root with its path. Results and predictions are saved under reports/results/cross_dataset/. The separate --include-bge option requests frozen and fine-tuned BGE runs. These external scores are pending.

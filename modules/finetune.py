@@ -87,6 +87,10 @@ def train_candidate(corpus, directory, model_id, lr, epochs=10, batch_size=32,
         if scaler is not None:
             weights=weights/scaler.scale_
             bias=bias-weights@scaler.mean_
+        if len(head.classes_) == 2 and weights.shape[0] == 1:
+            # The logit difference preserves sklearn binary probabilities.
+            weights=np.concatenate((-weights/2,weights/2),axis=0)
+            bias=np.concatenate((-bias/2,bias/2))
         with torch.no_grad():
             model.classifier.weight.copy_(torch.as_tensor(weights,dtype=torch.float32,device=dev))
             model.classifier.bias.copy_(torch.as_tensor(bias,dtype=torch.float32,device=dev))

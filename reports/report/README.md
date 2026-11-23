@@ -1,7 +1,30 @@
-# Compact report
+# Report (LaTeX, HCMUT template)
 
-`main.tex`, `hcmut.sty` and `sections/` are the editable XeLaTeX source. Compile `main.tex` with XeLaTeX (twice for stable references) or upload this folder to Overleaf and select XeLaTeX.
+The layout follows **main (6).pdf** and the
+[reference branch](https://github.com/NickCT1612yuri/Machine_Learning_Assignment/tree/nick/banking77-latex-report/reports/report).
 
-The supplied PDF is a local preview rendered from the same content model. It is not a TeX-compiled PDF. Local TeX compilation was blocked by automatic review because of unexpected Visual Studio Application Insights telemetry. No compiler telemetry connection was approved.
+| Path | Purpose |
+| --- | --- |
+| main.tex | XeLaTeX entry point with Times New Roman and automatic contents |
+| hcmut.sty | A4 margins, logo header, ruled footer and table style |
+| titlepage.tex | Double blue cover frame and blank instructor and student fields |
+| sections/ | Named sections in the order used by the reference branch |
+| Images/ | HCMUT logo and group images |
+| generated/ | Tables and figures derived from measured results |
+| make_tables.py | Regenerate report assets from local results |
+| Makefile | Build main.pdf with XeLaTeX |
 
-Identity fields and collaboration evidence are intentionally blank. Figures and tables use the saved experimental results, without retraining. Full numerical grids remain in `../results/`.
+Keep Images/, sections/ and generated/ next to main.tex. Fill the cover
+fields in titlepage.tex and the contribution table and evidence box in
+sections/08_team.tex. Compile with XeLaTeX and Times New Roman.
+Run make from the report folder, or run the following with XeLaTeX installed.
+
+~~~powershell
+python make_tables.py
+xelatex -no-shell-escape -halt-on-error -interaction=nonstopmode main.tex
+xelatex -no-shell-escape -halt-on-error -interaction=nonstopmode main.tex
+~~~
+
+The external table contains measured hybrid TF-IDF scores for NB, Logistic
+Regression and Linear SVM on AG News and Rotten Tomatoes. Banking77 results
+include all model families. External frozen and fine-tuned BGE scores are pending.
