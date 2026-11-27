@@ -7,49 +7,35 @@ Table~\ref{tab:selected} records the validation winner for each of the 11
 classical families. The strongest lexical validation result comes from hybrid
 TF-IDF with linear SVM (89.99\% accuracy). Frozen BGE with linear SVM
 raises that figure to 92.06\%. The selected LR and SVM heads use unscaled
-BGE embeddings. The warm BGE checkpoint reaches 92.59\% accuracy and
-92.40\% macro-F1.
+BGE embeddings. The warm BGE checkpoint reaches 92.46\% accuracy and
+92.34\% macro-F1.
 
 \input{generated/selected.tex}
 
-\begin{table}[htbp]
-\centering
-\small
-\caption{Banking77 neural checkpoints selected on validation. Scores are percentages.}
-\label{tab:neural-results}
-\begin{tabular}{@{}lcrrr@{}}
-\toprule
-\textbf{Head initialization} & \textbf{Encoder LR} & \textbf{Epoch} &
-\textbf{Accuracy} & \textbf{Macro-F1} \\
-\midrule
-Random & \(2\times10^{-5}\) & 8 & 90.39 & 90.43 \\
-Fit-trained frozen BGE + LR & \(1\times10^{-5}\) & 4 & 92.59 & 92.40 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{generated/neural_summary.tex}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.96\linewidth]{training.pdf}
+\includegraphics[width=.88\linewidth]{training.pdf}
 \caption{Fit loss and validation accuracy over completed Banking77 epochs.}
 \label{fig:neural-training}
 \end{figure}
 
-The warm candidate peaks at epoch 4 and completes its five-epoch budget
-(Figure~\ref{fig:neural-training}). The random-head run is interrupted during
-epoch 10 and has nine completed validation epochs. Its best saved epoch is 8.
-On this CPU run, reloading the selected checkpoint reproduces its saved
-validation probabilities exactly. The two candidates also differ in
-normalization and learning rate, so their scores describe the complete
-configurations.
+Both candidates completed their epoch budgets on the Colab Tesla T4.
+The random-head run peaked at epoch 8 of 10 (90.52\% validation accuracy
+and 90.36\% macro-F1). The warm candidate peaked at epoch 5 of 5
+(Figure~\ref{fig:neural-training}). Reloading its selected checkpoint
+reproduced the saved validation probabilities exactly. The candidates
+also differ in normalization and learning rate, so the comparison
+measures each configuration as a whole.
 
 \subsection{Banking77 held-out comparison}
 
 \input{generated/banking_test.tex}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=.96\linewidth]{comparison.pdf}
+\includegraphics[width=.80\linewidth]{comparison.pdf}
 \caption{Banking77 held-out macro-F1 with 95\% bootstrap intervals.
 Families are ordered by validation accuracy.}
 \label{fig:banking-comparison}
@@ -59,31 +45,18 @@ Table~\ref{tab:banking_test} shows that character information helps all
 three lexical classifiers when added to the word representation. Comparing
 families also changes their tuned hyperparameters, so
 Table~\ref{tab:ablations} examines one setting at a time. The frozen BGE
-families reach 93.32--93.46\% macro-F1. The fine-tuned BGE reaches
-93.78\%, with a 95\% interval of 92.88--94.53\%. Hybrid LR and frozen
+families reach 93.32--93.43\% macro-F1. The fine-tuned BGE reaches
+93.84\%, with a 95\% interval of 92.89--94.58\%. Hybrid LR and frozen
 LR score slightly higher than the corresponding SVM families on test.
 The reported selection follows the validation ranking.
 
-\begin{table}[htbp]
-\centering
-\small
-\caption{Paired Banking77 test differences in macro-F1, in percentage points.}
-\label{tab:paired}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-\textbf{Fine-tuned BGE compared with} & \textbf{Mean gain} & \textbf{95\% interval} \\
-\midrule
-Hybrid TF-IDF + SVM & \(+2.86\) & \([+1.98,\ +3.70]\) \\
-Frozen BGE + LR & \(+0.32\) & \([-0.13,\ +0.75]\) \\
-Frozen BGE + SVM & \(+0.46\) & \([-0.04,\ +0.95]\) \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{generated/paired_summary.tex}
 
-The paired interval is positive against the validation-selected lexical
-baseline. Both comparisons with frozen BGE include zero
-(Table~\ref{tab:paired}), leaving the incremental benefit of adaptation
-uncertain on this split.
+The paired mean gain over hybrid TF-IDF + SVM is 2.92 points
+(Table~\ref{tab:paired_summary}). The smaller gain over frozen BGE + LR
+has a 95\% interval that includes zero. The interval against frozen BGE +
+SVM has a lower bound of only \(+0.03\) points, so that gain offers weaker
+evidence than the comparison with the lexical baseline.
 
 \subsection{Controlled preprocessing ablations}
 
@@ -98,15 +71,15 @@ The aggregate ablation cannot identify which deleted terms account for the
 difference. Removing the character block changes both information and the
 total feature norm under the same \(C\).
 
-\clearpage
 \subsection{Cross-dataset comparison}
 \label{sec:cross-dataset}
 
-AG News groups news excerpts into four topics \cite{agnews}. Topic-specific
-names and terms can provide direct evidence for the label. Rotten Tomatoes
-uses two sentiment labels on short movie-review snippets \cite{rotten}.
-Table~\ref{tab:cross_dataset} reports all four test metrics for the same six
-model families on Banking77, AG News and Rotten Tomatoes.
+AG News has four topic labels \cite{agnews}. Rotten Tomatoes has two
+sentiment labels \cite{rotten}. Table~\ref{tab:cross_dataset} combines the
+Banking77 Colab run with earlier CPU runs on those datasets. The external
+runs reuse the selected classical configurations and use validation sets of
+1,000 and 1,066 examples, respectively. Each encoder was warm-started with
+its own fitted logistic head and trained for up to five epochs at \(10^{-5}\).
 
 \input{generated/cross_dataset.tex}
 
@@ -131,9 +104,7 @@ On Rotten Tomatoes, fine-tuning reaches 83.58\% macro-F1, a gain of
 2.44 points over the stronger frozen head. The observed gains vary by
 task, so the added training cost has a different payoff in each corpus.
 
-Accuracy and macro-recall coincide in both external corpora because each
-test set has equal support per class. The two corpora use the same total
-fit budget, with 500 examples per AG News class and 1,000 per Rotten
-Tomatoes class. Banking77 uses its original, larger fit set. The label sets
-and validation subsets differ, so Table~\ref{tab:cross_dataset} provides
-within-corpus model comparisons and descriptive scores across corpora.
+Balanced external test sets make accuracy equal to macro-recall.
+Each AG News class has 500 fit examples and each Rotten Tomatoes class
+has 1,000. Differences in fit sizes, label inventories and validation
+sets limit direct comparisons of absolute scores across the three tasks.

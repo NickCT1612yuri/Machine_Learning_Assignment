@@ -3,10 +3,10 @@
 \subsection{Where the Banking77 model fails}
 
 The errors in Table~\ref{tab:confusions} cluster around neighboring labels.
-For \emph{balance not updated after bank transfer}, recall is 75.00\% on
-40 test rows. Seven examples are classified as either \emph{transfer timing}
+For \emph{balance not updated after bank transfer}, recall is 77.50\% on
+40 test rows. Six examples are classified as either \emph{transfer timing}
 or \emph{pending transfer}. These labels share the transfer topic and differ
-in which status the query implies. \emph{Pending transfer} itself has 74.36\%
+in which status the query implies. \emph{Pending transfer} itself has 71.79\%
 recall on 39 rows. Per-intent results are therefore important when an error
 would send the user to the wrong operational flow.
 
@@ -24,12 +24,12 @@ Card delivery shows a similar boundary. The test query “How do I locate my
 card?” is labeled \emph{card arrival} and predicted as \emph{lost or stolen
 card}. The text leaves open whether the card has already been delivered.
 “When will I get my card?” is labeled \emph{card arrival} and predicted as
-\emph{card delivery estimate}. Each direction between these two delivery
-labels occurs four times on test. Handling such inputs in a support system
+\emph{card delivery estimate}. The model maps three arrival queries to
+delivery estimate and four estimate queries to arrival. Handling such inputs in a support system
 could require a follow-up about which delivery state applies.
 
 On the 692 test queries with a detected negation marker, hybrid TF-IDF +
-SVM and fine-tuned BGE reach 89.45\% and 93.06\% accuracy. On the other
+SVM and fine-tuned BGE reach 89.45\% and 93.35\% accuracy. On the other
 2,384 queries they reach 91.40\% and 94.00\%. Accuracy falls for both
 in the marker subset, with a wider gap between models. The subset covers
 61 observed intents, and the detector flags surface tokens. The measured
@@ -46,14 +46,16 @@ work for new texts. Fine-tuning adapts the representation to the label set
 and gives the strongest Banking77 validation score. It requires encoder
 training and a task-specific checkpoint for each dataset.
 
-The warm Banking77 run takes 82.36 minutes for training and validation on
-the local CPU. The test forward pass takes 66.53 seconds across 3,076
-queries. Classical prediction timers cover classifiers operating on saved
-features. Extraction time is needed for an end-to-end speed comparison.
+The random-head and warm Banking77 runs take 324.37 and 163.89 seconds,
+respectively, for training and validation on the Colab Tesla T4. The
+selected model's forward pass takes 3.39 seconds over 3,076 test queries.
+Classical prediction timers cover only classifiers operating on saved
+features. A comparison of end-to-end latency would also require timing
+feature extraction on new inputs.
 
-Fine-tuned BGE gives a multiclass Brier score of 0.09686 and a 15-bin
-top-label expected calibration error (ECE) of 0.01737. Frozen BGE + LR has
-0.11124 and 0.05751, respectively. Both metrics decrease for the selected
+Fine-tuned BGE gives a multiclass Brier score of 0.09740 and a 15-bin
+top-label expected calibration error (ECE) of 0.01519. Frozen BGE + LR has
+0.11114 and 0.05735, respectively. Both metrics decrease for the selected
 neural model on Banking77. ECE depends on the binning and confidence
 distribution.
 

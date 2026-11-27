@@ -1,0 +1,98 @@
+{
+  "technical_checks": [
+    {
+      "check": "unit regression tests",
+      "tests": 10,
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "word_nb",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "word_logreg",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "word_svm",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "word_char_nb",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "word_char_logreg",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "word_char_svm",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "char_nb",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "char_logreg",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "char_svm",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "bge_logreg",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "bge_svm",
+      "status": "PASS"
+    },
+    {
+      "check": "metrics and predictions",
+      "family": "finetuned_bge",
+      "status": "PASS"
+    },
+    {
+      "check": "feature checksums",
+      "status": "PASS"
+    },
+    {
+      "check": "exact text split separation",
+      "status": "PASS"
+    },
+    {
+      "check": "notebook/source equality",
+      "status": "PASS"
+    }
+  ],
+  "technical_status": "PASS",
+  "unverified_submission_items": [
+    "Include the compiled reports/report/main.pdf in the submission",
+    "instructor",
+    "dataset_registration",
+    "collaboration_evidence",
+    "contribution_confirmation",
+    "Member 1: name intentionally blank or unconfirmed",
+    "Member 1: student_id intentionally blank or unconfirmed",
+    "Member 1: email intentionally blank or unconfirmed",
+    "Member 1: contribution intentionally blank or unconfirmed",
+    "Member 2: name intentionally blank or unconfirmed",
+    "Member 2: student_id intentionally blank or unconfirmed",
+    "Member 2: email intentionally blank or unconfirmed",
+    "Member 2: contribution intentionally blank or unconfirmed"
+  ],
+  "submission_ready": false
+}

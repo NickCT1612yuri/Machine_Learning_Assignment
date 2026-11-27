@@ -170,9 +170,9 @@ def write_cross_dataset(banking):
             rows.append([title if index == 0 else '', FAMILY_LABELS[row['family']],
                          *(percent(row[key]) for key in METRICS)])
     write_table('cross_dataset',
-                'Cross-dataset comparison on the official test sets (percent). Fit/test sizes are 8,488/3,076 for '
-                f'Banking77, {ag_fit:,}/{ag_test:,} for AG News and {rt_fit:,}/{rt_test:,} for '
-                'Rotten Tomatoes.',
+                'Official test comparison (percent). Banking77 uses the Colab T4 run '
+                '(8,488/3,076 fit/test). AG News and Rotten Tomatoes use earlier local CPU runs '
+                f'({ag_fit:,}/{ag_test:,} and {rt_fit:,}/{rt_test:,} fit/test).',
                 'llrrrr', ('Dataset', 'Family', 'Accuracy', 'Macro P', 'Macro R', 'Macro F1'),
                 rows, placement='H')
 
@@ -219,14 +219,24 @@ def write_validation_tables():
 
 
 def write_training_tables():
+    summary = []
     rows = []
     for candidate in read_csv(RESULTS / 'neural_candidates.csv'):
         head = 'Random' if candidate['initialisation'] == 'random head' else 'Warm LR'
-        for epoch in read_csv(ROOT / candidate['directory'] / 'history.csv'):
+        history = read_csv(ROOT / candidate['directory'] / 'history.csv')
+        summary.append([
+            head, f"{float(candidate['lr']):g}", f"{len(history)}/{candidate['max_epochs']}",
+            candidate['best_epoch'], percent(candidate['validation_accuracy']),
+            percent(candidate['validation_f1']),
+        ])
+        for epoch in history:
             rows.append([
                 head, epoch['epoch'], f"{float(epoch['train_loss']):.5f}",
                 *(percent(epoch[k]) for k in METRICS), f"{float(epoch['seconds'])/60:.2f}",
             ])
+    write_table('neural_summary', 'Banking77 neural checkpoint selection on Colab. '
+                'Validation metrics are in percent.', 'lcrrrr',
+                ('Head', 'Encoder LR', 'Epochs run', 'Best epoch', 'Accuracy', 'Macro F1'), summary)
     write_table('epochs', 'Banking77 neural training history. Validation scores are in percent. '
                 'Elapsed time is cumulative within each run.', 'lrrrrrrr',
                 ('Head', 'Epoch', 'Fit loss', 'Accuracy', 'Macro P', 'Macro R', 'Macro F1', 'Min.'),
@@ -258,12 +268,16 @@ def write_test_diagnostics(banking):
     def signed_points(value):
         return f'{100 * float(value):+.2f}'
 
-    paired = read_csv(RESULTS / 'paired.csv')
-    write_table('paired_full', 'Paired Banking77 test macro-F1 gains for fine-tuned BGE '
-                'in percentage points.', 'lrr', ('Compared with', 'Mean gain', '95% paired interval'),
-                [[FAMILY_LABELS[row['other']], signed_points(row['delta_mean']),
-                  f"[{signed_points(row['ci_low'])}, {signed_points(row['ci_high'])}]"]
-                 for row in paired], placement='H')
+    paired = {
+        row['other']: [FAMILY_LABELS[row['other']], signed_points(row['delta_mean']),
+                       f"[{signed_points(row['ci_low'])}, {signed_points(row['ci_high'])}]"]
+        for row in read_csv(RESULTS / 'paired.csv')
+    }
+    paired_caption = 'Paired Banking77 test macro-F1 gains for fine-tuned BGE in percentage points.'
+    paired_headings = ('Compared with', 'Mean gain', '95% paired interval')
+    write_table('paired_summary', paired_caption, 'lrr', paired_headings,
+                [paired[name] for name in ('word_char_svm', 'bge_logreg', 'bge_svm')], placement='H')
+    write_table('paired_full', paired_caption, 'lrr', paired_headings, paired.values(), placement='H')
 
     labels = json.loads((ROOT / 'features/labels.json').read_text(encoding='utf-8'))
     intent_rows = {row['']: row for row in read_csv(RESULTS / 'finetuned_bge_classes.csv')}
@@ -298,7 +312,8 @@ def main():
     banking = read_csv(RESULTS / 'test_results.csv')
     write_table('banking_test', 'Banking77 held-out results in percent on the 3,076 official test queries.',
                 'lrrrr', ('Family', 'Accuracy', 'Macro P', 'Macro R', 'Macro F1'),
-                [[FAMILY_LABELS[row['family']], *(percent(row[k]) for k in METRICS)] for row in banking])
+                [[FAMILY_LABELS[row['family']], *(percent(row[k]) for k in METRICS)] for row in banking],
+                placement='H')
 
     write_cross_dataset(banking)
 
@@ -308,7 +323,7 @@ def main():
                 'lrrrrr', ('Change from anchor', 'Accuracy', 'Macro P', 'Macro R', 'Macro F1', 'F1 gap (pp)'),
                 [[row['variant'].replace('_', ' ').capitalize(), *(percent(row[k]) for k in METRICS),
                   f"{100*(float(row['f1_macro'])-anchor_f1):+.2f}"]
-                 for row in ablations])
+                 for row in ablations], placement='H')
     confusions = read_csv(RESULTS / 'top_confusions.csv')[:6]
     write_table('confusions', 'Six frequent off-diagonal errors of the selected Banking77 model.',
                 r'P{.46\linewidth}P{.35\linewidth}r', ('True intent', 'Predicted intent', 'Count'),

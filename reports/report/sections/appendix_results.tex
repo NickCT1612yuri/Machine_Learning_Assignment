@@ -26,9 +26,10 @@ validation accuracy by 0.94 points. Unscaled frozen LR peaks at \(C=30\).
 
 Table~\ref{tab:epochs} reports every completed Banking77 epoch. It
 records fit cross-entropy and the four validation metrics separately.
-The decreasing fit loss at the final warm-start epoch coincides with a
-small decrease in validation accuracy, so epoch 4 remains the checkpoint
-used for test evaluation. Training times are local CPU measurements.
+The warm-start run reaches its highest validation accuracy at epoch 5.
+The random-head run reaches its highest validation accuracy at epoch 8
+and then completes two more epochs. Training times are from Colab on a
+Tesla T4.
 
 \input{generated/epochs.tex}
 \input{generated/feature_files.tex}

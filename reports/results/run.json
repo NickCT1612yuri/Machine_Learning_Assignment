@@ -8,17 +8,17 @@
   "padding": "dynamic",
   "max_length": 64,
   "selection": "validation Accuracy, then Macro-F1",
-  "python": "3.13.5",
+  "python": "3.13.16",
   "packages": {
-    "numpy": "2.3.1",
-    "pandas": "2.3.0",
-    "scipy": "1.16.0",
-    "scikit-learn": "1.7.0",
-    "torch": "2.10.0",
-    "transformers": "5.17.0",
-    "datasets": "5.0.1",
-    "h5py": "3.16.0",
-    "matplotlib": "3.10.3"
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.6.1",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.1",
+    "datasets": "4.8.5",
+    "h5py": "3.14.0",
+    "matplotlib": "3.10.0"
   },
   "counts": {
     "fit": 8488,
@@ -32,6 +32,5 @@
     "test_duplicates": 0,
     "removed_from_fit": 6,
     "removed_from_val": 1
-  },
-  "recovery": "Completed lexical artifacts and frozen embeddings reused after cancelling impractical scaled-SVM C values; frozen extraction timer was not retained"
+  }
 }

@@ -3,24 +3,23 @@
   "course_code": "CO3117",
   "semester": "Semester I, academic year 2026-2027",
   "university": "Ho Chi Minh City University of Technology, VNU-HCM",
-  "instructor": "",
+  "instructor": "Trương Vĩnh Lân",
   "members": [
     {
-      "name": "",
-      "student_id": "",
+      "name": "Nguyễn Trọng Nhân",
+      "student_id": "2452883",
       "email": "",
-      "contribution": ""
+      "contribution": "50% — Data inspection, split checks, TF-IDF features, classical classifier search and preprocessing ablations."
     },
     {
-      "name": "",
-      "student_id": "",
+      "name": "Dương Minh Nhật",
+      "student_id": "2452889",
       "email": "",
-      "contribution": ""
+      "contribution": "50% — Frozen BGE embeddings, fine-tuning, checkpoint selection, Colab execution and cross-dataset evaluation."
     }
   ],
   "dataset_registration": "Pending confirmation by the group",
-  "collaboration_evidence": "",
   "course_code_source": "https://mybk.hcmut.edu.vn/bksi/vi/blog/danh-muc-mon-trung",
-  "contribution_confirmation": "",
+  "contribution_confirmation": "Equal shares confirmed for this submission.",
   "group_name": ""
 }

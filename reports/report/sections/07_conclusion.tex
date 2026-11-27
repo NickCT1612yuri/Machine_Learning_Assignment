@@ -2,10 +2,11 @@
 
 On Banking77, hybrid TF-IDF improves on word-only and character-only
 baselines, and the fixed BGE representation gives a further improvement.
-Joint adaptation with a warm LR head reaches 93.79\% accuracy and
-93.78\% macro-F1 on the official test split. The paired comparison
-supports a gain over hybrid TF-IDF, while the gain over a frozen encoder
-remains small relative to test-sampling uncertainty.
+Joint adaptation with a warm LR head reaches 93.86\% accuracy and
+93.84\% macro-F1 on the official test split. The paired comparison
+supports a gain over hybrid TF-IDF. The gains over frozen BGE are smaller,
+and the interval for the comparison with frozen logistic regression
+includes zero.
 
 The remaining intent mistakes concentrate on status distinctions within
 the same banking service. Fine-tuning also improves macro-F1 over the

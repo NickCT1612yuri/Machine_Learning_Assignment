@@ -88,27 +88,13 @@
       "study": "cross_dataset_full",
       "rows": 12,
       "status": "PASS"
-    },
-    {
-      "check": "local notebook quick execution",
-      "status": "PASS"
     }
   ],
   "technical_status": "PASS",
   "unverified_submission_items": [
-    "instructor",
     "dataset_registration",
-    "collaboration_evidence",
-    "contribution_confirmation",
-    "Member 1: name intentionally blank or unconfirmed",
-    "Member 1: student_id intentionally blank or unconfirmed",
     "Member 1: email intentionally blank or unconfirmed",
-    "Member 1: contribution intentionally blank or unconfirmed",
-    "Member 2: name intentionally blank or unconfirmed",
-    "Member 2: student_id intentionally blank or unconfirmed",
-    "Member 2: email intentionally blank or unconfirmed",
-    "Member 2: contribution intentionally blank or unconfirmed",
-    "Hosted Google Colab Run all requires direct confirmation"
+    "Member 2: email intentionally blank or unconfirmed"
   ],
   "submission_ready": false
 }

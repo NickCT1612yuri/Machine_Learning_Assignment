@@ -2,14 +2,10 @@
 
 HCMUT, Faculty of Computer Science and Engineering. Semester I, academic year 2026–2027.
 
-Course metadata is maintained in `TEAM.json`. Instructor and student information is intentionally left blank for the group to fill before submission.
+Course CO3117. Instructor Trương Vĩnh Lân. Course and group metadata are maintained in `TEAM.json`.
 
-| Member | Student ID | Email | Declared contribution |
-| --- | --- | --- | --- |
-| | | | |
-| | | | |
-
-Course code is CO3117, verified against HCMUT's course mapping. Instructor details remain in `TEAM.json` for group confirmation. Add confirmed group photos and records under `reports/evidence/`.
+- Nguyễn Trọng Nhân (2452883), 50% — data inspection, TF-IDF features, classical classifier search and ablations.
+- Dương Minh Nhật (2452889), 50% — BGE embeddings, fine-tuning, Colab execution and cross-dataset evaluation.
 
 ## Experiment
 
@@ -25,7 +21,12 @@ Public data and model
 
 ## Google Colab
 
-Upload `notebooks/Banking77_Colab.ipynb` to [Google Colab](https://colab.research.google.com/). Select a GPU runtime and choose **Runtime → Run all**. The notebook contains the source, installs dependencies and downloads public data/model weights. It does not require a personal cloud drive.
+The Banking77 figures, tables, features and models in this branch are from
+the complete hosted Colab run on a Tesla T4. The execution context is in
+`reports/execution_context.json`. The original verifier output, test log
+and source manifest are in `reports/provenance/`.
+
+Open the [notebook in Colab](https://colab.research.google.com/github/NickCT1612yuri/Machine_Learning_Assignment/blob/feature/banking77-final/notebooks/Banking77_Colab.ipynb) or upload `notebooks/Banking77_Colab.ipynb`. Choose a fresh GPU runtime and **Runtime → Run all**. The notebook restores its embedded code, installs dependencies and downloads public data and model weights. Set `RUN_EXTERNAL=True` to also repeat the AG News and Rotten Tomatoes comparison.
 
 The [PDF report](reports/report/main.pdf) uses the supplied HCMUT format. Run `python build_report.py` from the project root to build it from the editable source. The [report README](reports/report/README.md) lists the font and LaTeX dependencies. The Colab notebook runs and verifies the Banking77 benchmark.
 
@@ -46,7 +47,7 @@ python verify_submission.py
 python predict.py "My bank transfer is still pending"
 ```
 
-`finalize.py` trains the additional five-epoch warm-start candidate before selecting the neural checkpoint and evaluating test. Its head starts from the fit-trained frozen-BGE Logistic Regression; encoder and head are then updated jointly. Both candidates are compared using validation scores. The recovered raw candidate has nine completed validation epochs because host execution stopped during its tenth epoch. This stage can also take substantial time on CPU.
+`finalize.py` trains the additional warm-start candidate before selecting the neural checkpoint and evaluating test. The head starts from the fit-trained frozen-BGE logistic regression. The encoder and head are then updated jointly. In the archived Colab run, the random and warm candidates completed 10 and 5 epochs, respectively.
 
 For cached offline execution, set `HF_HOME` to your Hugging Face cache directory and `HF_HUB_OFFLINE=1`. A fresh machine needs internet for public downloads. CPU execution is supported; Transformer fine-tuning is substantially faster on GPU.
 
@@ -70,11 +71,14 @@ Extracted features, predictions and fitted classifiers are included with this br
 
 Rebuild the notebook after source changes. Generate the report from completed experiment records, then run `verify_submission.py`. The test set was inspected in earlier project iterations, and the report documents this history. Single-seed results and bootstrap intervals do not quantify training-seed variation.
 
-Confirm dataset registration with the instructor. Instructor, group and student fields in `TEAM.json` are intentionally blank; fill them with confirmed information before submission. Attach genuine collaboration evidence and confirm contribution percentages. Direct hosted Colab execution must be confirmed independently of local execution checks. `reports/verification.json` records these items separately from the technical checks.
+The verification file distinguishes completed technical checks from administrative fields that still need confirmation.
 
 ## Cross-dataset comparison
 
-The comparison applies the selected Banking77 model configurations to AG News and Rotten Tomatoes using 2,000 fit rows per dataset and their official test splits. The external datasets have their own fitted vocabulary, model heads and label sets.
+Table 9 combines Banking77 results from hosted Colab with earlier local CPU
+runs on AG News and Rotten Tomatoes. Each external study uses 2,000 fit
+rows, its official test split, and a separately fitted vocabulary and model
+head. Per-dataset run metadata identifies the settings and held-out splits.
 
 ```powershell
 python run_cross_dataset.py

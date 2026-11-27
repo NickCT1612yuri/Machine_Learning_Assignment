@@ -1,12 +1,13 @@
 \section{Reproducibility and deliverables}
 \label{sec:reproducibility}
 
-The repository includes a self-contained Colab notebook
-\texttt{notebooks/Banking77\_Colab.ipynb}. Open it in Colab, select a GPU
-runtime for the full benchmark, and run all cells. The notebook installs
-dependencies and fetches the pinned public data and encoder. The default
-configuration runs the full experiment. \texttt{QUICK=True} exercises the
-pipeline on a restricted split for a local or hosted smoke test.
+Open the
+\href{https://colab.research.google.com/github/NickCT1612yuri/Machine_Learning_Assignment/blob/feature/banking77-final/notebooks/Banking77_Colab.ipynb}
+{Colab notebook} from the
+\href{https://github.com/NickCT1612yuri/Machine_Learning_Assignment/tree/feature/banking77-final}
+{GitHub project branch}, select a GPU runtime and run all cells.
+The notebook installs dependencies and fetches pinned public downloads.
+Use \texttt{build\_report.py} to rebuild the PDF.
 
 \begin{table}[htbp]
 \centering
@@ -21,24 +22,13 @@ pipeline on a restricted split for a local or hosted smoke test.
 \texttt{modules/} & Data, feature extraction, training, evaluation and diagnostics \\
 \texttt{features/} & HDF5 and NumPy features, labels, split manifest and checksums \\
 \texttt{models/} & Fitted classifiers and neural weights, config and tokenizer \\
-\texttt{reports/results/} & Validation search, selected configurations, test predictions,
- per-intent metrics and external measurements \\
+\texttt{reports/results/} & Validation trials, predictions, per-intent scores and external runs \\
 \texttt{reports/report/} & XeLaTeX sources, PDF and generated report assets \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The project README gives the execution commands. Exact data and encoder
-revisions, runtime versions, and split counts are recorded in
-\texttt{reports/results/run.json}. The local verifier checks the shipped
-predictions and compares embedded notebook code with the Python sources.
-A local notebook smoke test exercises the restricted configuration. The
-full hosted Colab run remains a submission check. Dataset registration and
-team details require confirmation by the group.
-
-Source code is available in the
-\href{https://github.com/NickCT1612yuri/Machine_Learning_Assignment}
-{Machine Learning Assignment repository}.
-To regenerate the report from the saved results, run \texttt{make\_tables.py}
-within \texttt{reports/report/}, then build \texttt{main.tex} with XeLaTeX.
+The complete Banking77 run used a Colab Tesla T4. The run metadata and
+verification under \texttt{reports/} record the device, package versions and
+data revisions. Each external run has separate metadata and predictions.
 The submission layout follows the course brief \cite{brief}.

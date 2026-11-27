@@ -6,15 +6,13 @@
     "batch_size": 32,
     "max_len": 64,
     "seed": 42,
-    "patience": 3
+    "patience": 10
   },
   "best_epoch": 8,
-  "validation_accuracy": 0.903871829105474,
-  "validation_f1": 0.9043108100050709,
-  "seconds": 7220.9434812,
-  "device": "cpu",
+  "validation_accuracy": 0.9052069425901201,
+  "validation_f1": 0.9036349911034287,
+  "seconds": 324.3724353350001,
+  "device": "cuda",
   "initial_validation": null,
-  "data_fingerprint": "2fed08d128fc5ed6c05d208edf32d706bbc90f1d2e6dec0cc690d2f6053b2217",
-  "completed_epochs": 9,
-  "execution_note": "Host execution was interrupted during epoch 10. Only the nine fully validated epochs enter selection; the saved best checkpoint is retained. Elapsed time is through the last completed validation."
+  "data_fingerprint": "2fed08d128fc5ed6c05d208edf32d706bbc90f1d2e6dec0cc690d2f6053b2217"
 }

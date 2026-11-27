@@ -37,7 +37,7 @@
   },
   {
     "family": "bge_logreg",
-    "iterations": 80,
+    "iterations": 81,
     "max_iter": 2000,
     "reached_limit": false
   },

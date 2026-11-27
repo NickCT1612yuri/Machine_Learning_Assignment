@@ -1,15 +1,15 @@
 {
   "bge_fit.npy": {
     "bytes": 13037696,
-    "sha256": "1e1d1a8e8615cd4e24fb1b36731d34608fd9818d868e035ae4740fdc5e5199ea"
+    "sha256": "6e3ebbdc1b56ab0478d762374d9dd9dede5e34deb8dcf60ebaebbaf9a9b210b2"
   },
   "bge_test.npy": {
     "bytes": 4724864,
-    "sha256": "410da2bd6de7998aad405996a9ca2831ca4e0d1b0cc7ead8d155042814647d20"
+    "sha256": "c1c60dcd75501f26e5303860497fc47fe3c8747a91344db05e984f978ea5734b"
   },
   "bge_val.npy": {
     "bytes": 2301056,
-    "sha256": "0e15d0bf3465dcafe1a1e3ddeff8b1553ae3d4f629f06fd3b27bf3795e4419f6"
+    "sha256": "f6ced4c4b35f1f07dd283759fefa71ac1adbb66f2b840c9490580bfe5b8fc723"
   },
   "char_logreg.h5": {
     "bytes": 5773994,
@@ -24,16 +24,12 @@
     "sha256": "66fe0f37f1939be1f25fcbf29171465305c30bf272a6de48d021370871dfcee0"
   },
   "labels.json": {
-    "bytes": 2114,
-    "sha256": "8fc3f9b14ae92932a79ff186c17ca3aa286fe483fb95ee30435dfe6195d4d3d8"
-  },
-  "README.md": {
-    "bytes": 604,
-    "sha256": "eed62fcb8422d3125f056512cb9e849b14402784aaad1bc0966e270781a002ef"
+    "bytes": 2036,
+    "sha256": "2a0729c0d558057bbd2a1e6b690e09c37be565d6278f18603df8b3d602fa4bc7"
   },
   "splits.csv": {
-    "bytes": 1793961,
-    "sha256": "c1158736e3f74312737856443f21d38076665dbac021f31481a7e6d1e6bcf2b8"
+    "bytes": 1780898,
+    "sha256": "7f5ed809040e054e8c37ef6429c062d384af7341a7884f397a5cce3150cdbf06"
   },
   "word_char_logreg.h5": {
     "bytes": 7285545,

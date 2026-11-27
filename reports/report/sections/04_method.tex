@@ -10,7 +10,7 @@ pretrained tokenizer receives the original casing. TF-IDF vectorizers
 lowercase internally and retain terms observed in at least two fit documents.
 The leakage check compares exact cleaned strings across partitions.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=.98\linewidth]{pipeline.png}
 \caption{Banking77 pipeline. Fit rows train representations and classifiers,
@@ -33,7 +33,7 @@ and two word n-gram ranges. Character-only TF-IDF compares character
 character range at 3--5. The 18 feature settings and 14 classifier
 settings yield 252 lexical configurations.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{Banking77 classical hyperparameter search.}
@@ -58,8 +58,9 @@ Standardized BGE SVM \(C\) & 0.0003, 0.003, 0.03 \\
 Frozen BGE adds 17 configurations. It encodes in inference mode and
 \(\ell_2\)-normalizes the CLS vector. Batches use dynamic padding by default,
 and an attention mask prevents padding from contributing to CLS. The pipeline
-supports fixed padding and records the numerical agreement between both
-choices. The scaler in the standardized branch learns its statistics on fit vectors
+supports fixed padding. Across 16 inputs per split, the maximum absolute
+elementwise difference between the two padding modes is
+\(1.34\times10^{-7}\) on the Colab run. The scaler in the standardized branch learns its statistics on fit vectors
 only. NB is used on the sparse nonnegative features because BGE values can
 be negative.
 
@@ -69,7 +70,7 @@ For Banking77, BGE-small is followed by dropout with probability \(0.1\) and a
 77-output linear head. AdamW updates both components by cross-entropy. One
 candidate uses a randomly initialized head and the raw CLS vector. The other
 uses normalized CLS and initializes its head from the fit-trained frozen-BGE
-LR. The warm initialization begins at 91.79\% validation accuracy, matching
+LR. The warm initialization begins at 91.72\% validation accuracy, matching
 its frozen head.
 
 \begin{table}[htbp]
@@ -87,8 +88,9 @@ Epoch cap, random / warm & 10 / 5 \\
 Batch size and token budget & 32 queries and 64 tokens \\
 Optimizer and weight decay & AdamW, 0.01 \\
 Schedule & 10\% warm-up, then linear decay \\
-Gradient clipping and patience & Global norm 1.0, three validation epochs \\
-Seed and device & 42, CPU \\
+Gradient clipping & Global norm 1.0 \\
+Patience, random / warm & 10 / 3 validation epochs \\
+Seed and device & 42, Colab Tesla T4 \\
 \bottomrule
 \end{tabular}
 \end{table}

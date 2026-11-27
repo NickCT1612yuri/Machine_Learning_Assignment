@@ -19,4 +19,3 @@ resume_baselines.py
 recover_neural.py
 finish_delivery.py
 reports/github_push.json
-reports/execution_context.json
