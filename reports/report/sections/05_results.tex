@@ -3,12 +3,10 @@
 
 \subsection{Banking77 model selection}
 
-Table~\ref{tab:selected} records the validation winner for each of the 11
-classical families. The strongest lexical validation result comes from hybrid
-TF-IDF with linear SVM (89.99\% accuracy). Frozen BGE with linear SVM
-raises that figure to 92.06\%. The selected LR and SVM heads use unscaled
-BGE embeddings. The warm BGE checkpoint reaches 92.46\% accuracy and
-92.34\% macro-F1.
+On validation, hybrid TF-IDF with SVM leads the lexical models at
+89.99\% accuracy. Frozen BGE with SVM reaches 92.06\%. Both selected
+frozen heads use unscaled vectors. Warm fine-tuning reaches 92.46\%
+accuracy and 92.34\% macro-F1.
 
 \input{generated/selected.tex}
 
@@ -21,15 +19,12 @@ BGE embeddings. The warm BGE checkpoint reaches 92.46\% accuracy and
 \label{fig:neural-training}
 \end{figure}
 
-Both candidates completed their epoch budgets on the Colab Tesla T4.
-The random-head run peaked at epoch 8 of 10 (90.52\% validation accuracy
-and 90.36\% macro-F1). The warm candidate peaked at epoch 5 of 5
-(Figure~\ref{fig:neural-training}). Reloading its selected checkpoint
-reproduced the saved validation probabilities exactly. The candidates
-also differ in normalization and learning rate, so the comparison
-measures each configuration as a whole. Warm LR gains 0.07 validation
-accuracy points from epoch 4 to 5. Its peak coincides with the epoch
-budget, leaving performance beyond epoch 5 unmeasured.
+Both runs finished on the Colab T4. The random head peaked at epoch 8
+of 10, and the warm head peaked at epoch 5 of 5. Accuracy in the warm
+run rose just 0.07 points from epoch 4 to 5. The runs also differed in
+learning rate and CLS normalization, which may account for some of the
+gap. Reloading the warm checkpoint reproduced its validation
+probabilities exactly.
 
 \subsection{Banking77 held-out comparison}
 
@@ -43,47 +38,42 @@ Families are ordered by validation accuracy.}
 \label{fig:banking-comparison}
 \end{figure}
 
-Table~\ref{tab:banking_test} shows that character information helps all
-three lexical classifiers when added to the word representation. Comparing
-families also changes their tuned hyperparameters, so
-Table~\ref{tab:ablations} examines one setting at a time. The frozen BGE
-families reach 93.32--93.43\% macro-F1. The fine-tuned BGE reaches
-93.84\%, with a 95\% interval of 92.89--94.58\%. Hybrid LR and frozen
-LR score slightly higher than the corresponding SVM families on test.
-The reported selection follows the validation ranking.
+All three classifiers score higher on test macro-F1 with both word and
+character features than with words alone. These runs tune hyperparameters
+separately, so the ablation below is a cleaner check of the character
+block. Frozen BGE already reaches 93.32--93.43\% macro-F1. Fine-tuning
+lifts it to 93.84\% (95\% interval 92.89--94.58\%). Hybrid LR and frozen
+LR edge out their SVM counterparts on test, although the SVMs led on
+validation.
 
 \input{generated/paired_summary.tex}
 
-The paired mean gain over hybrid TF-IDF + SVM is 2.92 points
-(Table~\ref{tab:paired_summary}). The smaller gain over frozen BGE + LR
-has a 95\% interval that includes zero. The interval against frozen BGE +
-SVM has a lower bound of only \(+0.03\) points, so that gain offers weaker
-evidence than the comparison with the lexical baseline.
+The paired mean gain over hybrid SVM is 2.92 points. The gain over
+frozen LR is 0.42 points, and its interval includes zero. The gain over
+frozen SVM is 0.52 points, with a lower bound of just 0.03. The frozen
+encoder closes most of the gap between hybrid SVM and the tuned model.
 
 \subsection{Controlled preprocessing ablations}
 
 \input{generated/ablations.tex}
 
-The anchor uses regex tokenization, retained stop words, word 1--2 grams,
-character 3--5 grams and \(C=3\). Removing stop words costs 2.66 macro-F1
-points on validation, replacing the bigram range by unigrams costs 2.36,
-and removing the character feature block costs 2.16. The stop-word result is
-consistent with the prevalence of negation and function words in Banking77.
-The aggregate ablation cannot identify which deleted terms account for the
-difference. Removing the character block changes both information and the
-total feature norm under the same \(C\).
+The anchor keeps stop words and uses regex word 1--2 grams,
+character 3--5 grams and \(C=3\). Removing stop words costs 2.66
+macro-F1 points. Using only unigrams costs 2.36. Function words can
+change what a customer is asking, and bigrams preserve phrases such as
+\emph{still pending}. Dropping the character block costs 2.16 points
+but also changes the feature norm at the same \(C\).
 
 \clearpage
 \subsection{Cross-dataset comparison}
 \label{sec:cross-dataset}
 
-AG News has four topic labels. Rotten Tomatoes has two
-sentiment labels. Table~\ref{tab:cross_dataset} combines the
-Banking77 Colab run with earlier CPU runs on those datasets. The external
-runs reuse the classical settings without retuning \(C\) or \(\alpha\).
-Validation sets of 1,000 and 1,066 examples select the fine-tuning
-checkpoints. Each encoder was warm-started with
-its own fitted logistic head and trained for up to five epochs at \(10^{-5}\).
+Table~\ref{tab:cross_dataset} combines the Banking77 run on Colab with
+earlier CPU runs on AG News (four topics) and Rotten Tomatoes (two
+sentiment labels). Both reuse the classical hyperparameters. Validation
+sets of 1,000 and 1,066 queries select the neural checkpoints. Each
+encoder starts from its own fitted LR head and trains for up to five
+epochs at \(10^{-5}\).
 
 \input{generated/cross_dataset.tex}
 
@@ -95,28 +85,18 @@ Table~\ref{tab:cross_dataset}. The maxima summarize recorded test scores.}
 \label{fig:cross-macro}
 \end{figure}
 
-Hybrid TF-IDF + NB is the strongest sparse baseline on both external
-corpora. Its macro-F1 is 86.82\% on AG News and 74.37\% on Rotten
-Tomatoes, a gap of 12.4 percentage points. The result is consistent with
-topic-related words being more directly associated with news labels.
-Sentiment can depend on the scope of a negation or on the relative weight of
-contrasting clauses, both of which are difficult to capture in short
-n-gram windows. Frozen BGE + SVM gains 6.77 macro-F1 points over this
-baseline on Rotten Tomatoes and 1.47 points on AG News. This pattern is
-consistent with contextual features providing more help for sentiment in
-this experiment. The score gaps alone do not isolate the effect of
-negation, contrast, or any other language construction.
+Hybrid TF-IDF + NB leads the sparse models on both datasets, but scores
+86.82\% on AG News and 74.37\% on Rotten Tomatoes. News topics often have
+recognizable vocabulary. A review can praise one aspect of a film and
+criticize another. Short word patterns may miss how those judgments fit
+together. Frozen BGE + SVM gains 1.47 points on news and 6.77 on reviews,
+consistent with context helping more on this sentiment task.
 
-On AG News, fine-tuning reaches 88.92\% macro-F1, a gain of 0.63
-percentage points over the stronger frozen head. The fine-tuned model
-confuses Business and Science/Technology in 386 of its 840 errors.
-News about technology companies can carry vocabulary from both topics,
-which makes that boundary harder to learn from lexical cues alone.
-On Rotten Tomatoes, fine-tuning reaches 83.58\% macro-F1, a gain of
-2.44 points over the stronger frozen head. The observed gains vary by
-task, so the added training cost has a different payoff in each corpus.
-
-Balanced external test sets make accuracy equal to macro-recall.
-Each AG News class has 500 fit examples and each Rotten Tomatoes class
-has 1,000. Differences in fit sizes, label inventories and validation
-sets limit direct comparisons of absolute scores across the three tasks.
+Fine-tuning adds 0.63 points over the best frozen head on AG News and
+2.44 points on Rotten Tomatoes. Confusions between Business and
+Science/Technology account for 386 of the 840 AG News errors. A story
+about a tech company's earnings could use words from both topics.
+The class definitions and training set sizes differ across datasets,
+so the gains within each dataset are easier to interpret than the
+raw scores across tasks. Balanced external test sets explain why
+accuracy equals macro-recall on both.

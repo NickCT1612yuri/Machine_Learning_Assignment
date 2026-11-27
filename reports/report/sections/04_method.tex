@@ -3,12 +3,10 @@
 
 \subsection{Preprocessing and feature persistence}
 
-The three branches in Figure~\ref{fig:pipeline} share cleaned data and
-partitions. Cleaning decodes HTML entities, strips markup and backslashes,
-and collapses whitespace. Empty results are counted and excluded. The
-pretrained tokenizer receives the original casing. TF-IDF vectorizers
-lowercase internally and retain terms observed in at least two fit documents.
-The leakage check compares exact cleaned strings across partitions.
+We decode HTML entities, remove markup and backslashes, and normalize
+whitespace. We drop queries left empty after cleaning. BGE keeps the
+original case. TF-IDF lowercases text and keeps terms seen in at least
+two fit documents. All three branches use the same splits.
 
 \begin{figure}[H]
 \centering
@@ -18,20 +16,15 @@ validation selects their configurations, and held-out rows measure performance.}
 \label{fig:pipeline}
 \end{figure}
 
-The split-specific sparse matrices are stored in HDF5 with their labels,
-shapes and CSR arrays. BGE embeddings are saved to NumPy as 384-column
-float32 matrices. Classical classifiers are fitted on the reloaded features.
-The split manifest and feature checksums allow an independent check of row
-alignment and file integrity. The neural model saves its own weights, tokenizer
-and encoder configuration for inference.
+We save sparse TF-IDF matrices as HDF5 and BGE vectors as float32
+NumPy arrays. Classical classifiers fit on the reloaded features.
+The neural checkpoint includes weights, tokenizer and encoder config.
 
 \subsection{Classical search space}
 
-Word and hybrid TF-IDF each combine two tokenizers, two stop-word options
-and two word n-gram ranges. Character-only TF-IDF compares character
-3--5 and 3--6 grams within word boundaries. The hybrid search fixes the
-character range at 3--5. The 18 feature settings and 14 classifier
-settings yield 252 lexical configurations.
+The lexical sweep covers 252 configurations. Character-only TF-IDF
+tests 3--5 and 3--6 character n-grams within word boundaries. Hybrid
+TF-IDF uses 3--5 character n-grams and varies the word settings.
 
 \begin{table}[H]
 \centering
@@ -55,29 +48,20 @@ Standardized BGE SVM \(C\) & 0.0003, 0.003, 0.03 \\
 \end{tabular}
 \end{table}
 
-Frozen BGE adds 17 configurations. It encodes in inference mode and
-\(\ell_2\)-normalizes the CLS vector. Batches use dynamic padding by default,
-and an attention mask prevents padding from contributing to CLS. The pipeline
-supports fixed padding. Across 16 inputs per split, the maximum absolute
-elementwise difference between the two padding modes is
-\(1.34\times10^{-7}\) on the Colab run. The scaler in the standardized branch learns its statistics on fit vectors
-only. NB is used on the sparse nonnegative features because BGE values can
-be negative.
-
-One notebook cell configures the pipeline. It accepts \texttt{TOKENIZERS}
-and \texttt{STOP\_WORD\_OPTIONS} for lexical preprocessing, and
-\texttt{PADDING} for batched embeddings. Choose the feature and model search
-space with \texttt{REPRESENTATIONS} and \texttt{CLASSIFIERS}.
-\texttt{FAMILIES} selects the experiment branches.
+The 17 frozen BGE configurations use unit-normalized CLS vectors.
+We fit any scaler on the fit split and restrict NB to TF-IDF, since
+BGE vectors can contain negative values. With attention masks, dynamic
+and fixed padding differ by at most \(1.34\times10^{-7}\) on 16 inputs per
+split on Colab. The notebook's configuration cell controls tokenization,
+stop words, padding, feature families and classifiers.
 
 \subsection{Supervised fine-tuning}
 
-For Banking77, BGE-small is followed by dropout with probability \(0.1\) and a
-77-output linear head. AdamW updates both components by cross-entropy. One
-candidate uses a randomly initialized head and the raw CLS vector. The other
-uses normalized CLS and initializes its head from the fit-trained frozen-BGE
-LR. The warm initialization begins at 91.72\% validation accuracy, matching
-its frozen head.
+We train BGE-small and a 77-class linear head jointly with AdamW and
+cross-entropy, using dropout of \(0.1\). One run starts with a random
+head and raw CLS vectors. The other uses normalized CLS vectors and
+starts from the frozen-BGE logistic regression head, which gives
+91.72\% validation accuracy before any encoder updates.
 
 \begin{table}[htbp]
 \centering
@@ -103,9 +87,7 @@ Seed and device & 42, Colab Tesla T4 \\
 
 \subsection{Selection and uncertainty}
 
-Validation accuracy selects within each model family and chooses the neural
-checkpoint. Macro-F1 breaks accuracy ties. Test metrics report the selected
-configurations. Each 95\% macro-F1 interval uses 1,000 bootstrap resamples
-with seed 42. Paired differences evaluate both sets of predictions on the
-same resamples, so the interval captures the correlation induced by shared
-queries. The intervals describe test-sampling variation for the fitted models.
+We choose configurations and checkpoints by validation accuracy, using
+macro-F1 to break ties. Test intervals use 1,000 bootstrap samples
+with seed 42. For paired comparisons, we resample the same queries for
+both fitted models.

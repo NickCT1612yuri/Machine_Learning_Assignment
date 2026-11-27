@@ -1,21 +1,12 @@
 \section{Conclusion}
 
-On Banking77, hybrid TF-IDF improves on word-only and character-only
-baselines, and the fixed BGE representation gives a further improvement.
-Joint adaptation with a warm LR head reaches 93.86\% accuracy and
-93.84\% macro-F1 on the official test split. The paired comparison
-supports a gain over hybrid TF-IDF. The gains over frozen BGE are smaller,
-and the interval for the comparison with frozen logistic regression
-includes zero.
+Frozen BGE accounts for most of the improvement over TF-IDF on
+Banking77. Fine-tuning reaches 93.84\% macro-F1, though its lead over
+frozen BGE + LR remains uncertain. The larger gain on Rotten Tomatoes
+suggests that the return from fine-tuning depends on the task.
+Banking errors often involve the right service but an unclear transaction
+or delivery status.
 
-The remaining intent mistakes concentrate on status distinctions within
-the same banking service. Fine-tuning also improves macro-F1 over the
-frozen heads in both external tasks, with a larger gain on Rotten Tomatoes
-than on AG News. Frozen embeddings remain a practical choice when a
-small score gain would require a separate encoder training run for each task.
-
-\paragraph{Future work.}
-Repeat training across seeds to estimate training variability. Evaluate
-a 128- or 256-token limit on longer inputs such as AG News and measure
-the latency cost. Test abstention or clarification for ambiguous
-and out-of-scope banking requests on an independent dataset.
+A follow-up would repeat training across seeds and test longer inputs
+on AG News. For banking support, it would also be worth testing when
+a follow-up question helps more than immediately assigning an intent.

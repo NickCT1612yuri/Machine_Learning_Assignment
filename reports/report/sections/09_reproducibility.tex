@@ -1,30 +1,26 @@
-\clearpage
 \section{Reproducibility and deliverables}
 \label{sec:reproducibility}
 
-\textbf{GitHub repository.}
-\url{https://github.com/NickCT1612yuri/Machine_Learning_Assignment}\\
-\textbf{Submission branch.}
-\href{https://github.com/NickCT1612yuri/Machine_Learning_Assignment/tree/feature/banking77-final}
-{\texttt{feature/banking77-final}}.\\
-\textbf{Shared Colab with run output.}\\
+\textbf{GitHub}\\
+{\small\url{https://github.com/NickCT1612yuri/Machine_Learning_Assignment}}
+
+\textbf{Colab run with outputs}\\
 {\footnotesize\url{https://colab.research.google.com/drive/1loXRsv8HjkInNHEPwgwoRmZPdsOhtDHV?usp=sharing}}
 
-The runnable notebook is \texttt{notebooks/Banking77\_Colab.ipynb}.
-Select a GPU runtime and run all cells with \texttt{QUICK=False}.
-\texttt{QUICK=True} runs a reduced smoke test. The notebook installs
-dependencies and downloads public data directly into the runtime.
-\texttt{Banking77\_Colab\_Run.ipynb} preserves the executed output.
+Select a GPU and run \texttt{Banking77\_Colab.ipynb} with \texttt{QUICK=False}.\\
+The notebook installs dependencies and downloads the data.\\
+The completed run is saved in \texttt{Banking77\_Colab\_Run.ipynb}.
 
 \paragraph{Dataset downloads.}
-The pinned file listings provide downloads for all splits.
+The links open the file listings at the revisions used here.
+{\small
 \begin{itemize}
-\item Banking77: \href{https://huggingface.co/datasets/mteb/banking77/tree/18072d2685ea682290f7b8924d94c62acc19c0b2}{\nolinkurl{huggingface.co/datasets/mteb/banking77}}.
-\item AG News: \href{https://huggingface.co/datasets/fancyzhx/ag_news/tree/eb185aade064a813bc0b7f42de02595523103ca4}{\nolinkurl{huggingface.co/datasets/fancyzhx/ag_news}}.
-\item Rotten Tomatoes: \href{https://huggingface.co/datasets/cornell-movie-review-data/rotten_tomatoes/tree/aa13bc287fa6fcab6daf52f0dfb9994269ffea28}{\nolinkurl{cornell-movie-review-data/rotten_tomatoes} on Hugging Face}.
+\item \href{https://huggingface.co/datasets/mteb/banking77/tree/18072d2685ea682290f7b8924d94c62acc19c0b2}{\nolinkurl{https://huggingface.co/datasets/mteb/banking77}}
+\item \href{https://huggingface.co/datasets/fancyzhx/ag_news/tree/eb185aade064a813bc0b7f42de02595523103ca4}{\nolinkurl{https://huggingface.co/datasets/fancyzhx/ag_news}}
+\item \href{https://huggingface.co/datasets/cornell-movie-review-data/rotten_tomatoes/tree/aa13bc287fa6fcab6daf52f0dfb9994269ffea28}{\nolinkurl{https://huggingface.co/datasets/cornell-movie-review-data/rotten_tomatoes}}
 \end{itemize}
-The pinned \href{https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a}{BGE-small-en-v1.5 model files}
-provide the pretrained encoder.
+}
+We use the pinned \href{https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a}{BGE-small-en-v1.5 checkpoint}.
 
 \begin{table}[htbp]
 \centering
@@ -45,7 +41,5 @@ provide the pretrained encoder.
 \end{tabular}
 \end{table}
 
-The complete Banking77 run used a Colab Tesla T4. The run metadata and
-verification under \texttt{reports/} record the device, package versions and
-data revisions. Each external run has separate metadata and predictions.
-The submission layout follows the course brief.
+The Banking77 run metadata gives the Colab device, package versions
+and data revisions. Separate files record the two external runs.

@@ -1,26 +1,11 @@
 \section{Introduction}
 
-A banking support system can use intent classification to route a customer
-query to the corresponding help flow. In Banking77, the input is an English
-query and the output is one of 77 intent labels.
-Questions about transfers, for example, can concern processing time, a payment
-that is still pending, or a payment the recipient never received. The vocabulary
-overlaps while the appropriate responses differ.
+A customer asking when a transfer will clear may use the same words as
+someone whose recipient never got the money. The right reply depends on
+which problem they mean. Banking77 tests this distinction by assigning
+one of 77 intent labels to each English query.
 
-We treat intent prediction as single-label classification over a fixed set of
-known intents. The project addresses the text track of the course assignment through a configurable pipeline, saved lexical and contextual
-features, reproducible model comparisons, and a supervised neural extension.
-The evaluation is organized around three questions.
-
-\begin{enumerate}
-  \item How much do character n-grams and word-level preprocessing contribute
-  to a hybrid TF-IDF classifier?
-  \item What does end-to-end fine-tuning add to a pretrained encoder with a
-  linear head, and is the gain large relative to uncertainty and compute cost?
-  \item How do the same pipeline families behave on news topics and
-  short-review sentiment, where the evidence for a label takes different forms?
-\end{enumerate}
-
-Banking77 is the primary benchmark. Its analysis covers model selection,
-uncertainty, calibration, and concrete errors on the held-out examples. The
-external benchmarks provide a compact comparison under distinct label definitions.
+We start with word and character TF-IDF, then try a frozen sentence
+encoder and fine-tune the same encoder. The experiments ask which text
+features help on Banking77, how much fine-tuning adds, and whether the
+same methods help on news topics and movie-review sentiment.

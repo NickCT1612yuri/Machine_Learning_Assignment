@@ -2,13 +2,10 @@
 
 \subsection{Corpus and split integrity}
 
-We use the pinned MTEB Banking77 release. The source has
-9,993 development queries and 3,076 official test queries. The development
-split is partitioned approximately 85/15 with label stratification and seed 42.
-After cleaning, six fit rows and one validation row are excluded for exact
-matches across partitions. The official test rows retain their order and
-membership. The split manifest records the cleaned text, label and text hash
-for every row.
+We split the 9,993 Banking77 development queries approximately 85/15
+with label stratification and seed 42. We removed six fit queries and
+one validation query that matched text in another split after cleaning.
+The 3,076 official test queries stayed in their original order.
 
 \input{generated/dataset_eda.tex}
 
@@ -44,17 +41,11 @@ Fit queries containing detected negation & 25.86\% \\
 
 \input{generated/class_examples.tex}
 
-Banking77 fit query lengths are concentrated around a median of ten words
-(Figure~\ref{fig:eda}). Tokenizing with BGE gives a mean of 16.19 subwords
-and a 95th percentile of 36, including special tokens. The 64-token budget
-truncates 24 fit queries (0.28\%).
-
-Words such as \emph{card}, \emph{account} and \emph{transfer} appear often
-and can identify the service. Modifiers such as \emph{pending} or
-\emph{charged}, phrase order, and negation can carry the intent distinction.
-These observations motivate the word-bigram comparison and the controlled
-test of stop-word removal. The negation count uses a fixed marker list and
-does not distinguish the scope of each marker.
+The 64-token budget covers nearly all fit queries. The 95th percentile
+is 36 BGE tokens and only 24 fit queries (0.28\%) are truncated.
+Frequent words such as \emph{transfer} name the service, while words
+such as \emph{pending} help distinguish the intent. We test bigrams and
+stop-word removal to see which of these cues the models use.
 
 \begin{figure}[H]
 \centering
@@ -66,5 +57,5 @@ excluded from the frequency plot for readability.}
 
 \input{generated/eda_examples.tex}
 
-The overlap example is a cleaned training-source query that also occurs in
-test. The split procedure excludes that development copy.
+The last example occurs in both source splits. Its development copy was
+removed.

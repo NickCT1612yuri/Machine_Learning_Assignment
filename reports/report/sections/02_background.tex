@@ -2,61 +2,51 @@
 
 \subsection{TF-IDF representation}
 
-Term frequency--inverse document frequency (TF-IDF) assigns a higher weight
-to terms that appear frequently in a query and infrequently in the fit corpus. Sublinear weighting reduces the influence of repeated service
-words such as \emph{card} and \emph{account}. For a term \(t\) observed in document \(d\), the implementation uses
+TF-IDF downweights words such as \emph{card} and \emph{account} when they
+occur across many queries. The logarithm also tempers repetition within
+one query. For term \(t\) in document \(d\), we use
 \[
   w_{t,d} = (1+\log \mathrm{tf}_{t,d})
             \left[\log\frac{1+N}{1+\mathrm{df}_{t}}+1\right],
 \]
-where \(N\) is the number of fit documents and \(\mathrm{df}_t\) is the number
-containing \(t\). Word bigrams model local phrases. Character n-grams capture
-fragments shared across spelling variants and inflections. Each feature block is
-\(\ell_2\)-normalized independently. A hybrid vector concatenates the
-two blocks and has norm \(\sqrt{2}\) when both blocks are nonzero.
+where \(N\) is the number of fit documents and \(\mathrm{df}_t\) counts
+those containing \(t\). Word bigrams capture short phrases. Character
+n-grams share features across spellings and inflections. We normalize
+each block before concatenation, so the hybrid vector has norm
+\(\sqrt{2}\) when both blocks are nonzero.
 
 \subsection{Classical classifiers}
 
-Multinomial Naive Bayes (NB) scores class \(k\) by
-\(\log P(k)+\sum_j x_j\log \theta_{kj}\), where \(x_j\) is the weight of
-feature \(j\) and \(\theta_{kj}\) is estimated from smoothed class-conditional
-feature counts. It applies the count model to fractional TF-IDF weights.
-Logistic Regression (LR) computes a softmax over linear class scores and
-minimizes regularized cross-entropy. Linear SVM learns a one-vs-rest decision
-function with squared hinge loss and predicts the class with the highest
-margin score. LR estimates class probabilities. The SVM in this experiment
-returns decision scores.
+Multinomial Naive Bayes (NB) applies a smoothed count model to nonnegative
+TF-IDF weights. Logistic regression (LR) learns linear scores and uses
+softmax to turn them into probabilities. Linear SVM fits one-vs-rest
+scores with squared hinge loss. Its highest score gives the prediction.
 
 \subsection{Pretrained encoder and fine-tuning}
 
-BGE-small-en-v1.5 is an English sentence encoder with 12 Transformer layers
-and a hidden dimension of 384. Its compact size suits Colab, and contrastive pretraining targets sentence representations. We use the last-layer CLS vector. In
-the frozen pipeline, the encoder produces fixed vectors that a linear classifier
-can reuse. In the fine-tuned pipeline, labels supervise the encoder and
-classification head jointly. This changes the representation available to the
-classifier and adds a training cost for each task.
+BGE-small-en-v1.5 is a 12-layer English sentence encoder trained to
+represent text meaning. We use its 384-dimensional final CLS vector.
+With frozen BGE, the same vectors can train several classifiers.
+Fine-tuning updates both the encoder and classifier using the task labels.
 
 \subsection{Evaluation metrics}
 
-Accuracy is the fraction of correct predictions. Each class contributes
-equally to macro-precision, macro-recall and macro-F1, regardless of its
-support. With \(K\) classes and class-wise precision \(P_k\) and recall \(R_k\),
+Accuracy is the fraction of correct predictions. Macro metrics give each
+class the same weight. With \(K\) classes, precision \(P_k\) and recall \(R_k\),
 \[
-  F_{1,k}=\frac{2P_kR_k}{P_k+R_k},
-  \qquad
+  F_{1,k}=\frac{2P_kR_k}{P_k+R_k}, \qquad
   F_{1,\mathrm{macro}}=\frac{1}{K}\sum_{k=1}^{K}F_{1,k}.
 \]
-Undefined divisions are assigned zero. Macro-F1 therefore depends on the
-precision and recall of individual intents alongside the overall correctness
-summarized by accuracy.
+We assign zero when a division is undefined.
 
-For class probability \(p_{ik}\) and gold class \(y_i\), the multiclass Brier
-score is the mean squared probability error across \(N\) test queries:
+For class probability \(p_{ik}\) and gold class \(y_i\), the multiclass
+Brier score measures squared probability error over \(N\) test queries:
 \[
   \mathrm{Brier}=\frac{1}{N}\sum_{i=1}^{N}\sum_{k=1}^{K}
     \left(p_{ik}-\mathbf{1}[y_i=k]\right)^2 .
 \]
-With 15 equal-width confidence bins \(B_b\), top-label calibration error is
+Expected calibration error compares accuracy and mean top-label
+confidence within 15 equal-width confidence bins \(B_b\):
 \[
   \mathrm{ECE}=\sum_{\substack{b\\|B_b|>0}}\frac{|B_b|}{N}
   \left|\operatorname{acc}(B_b)-\operatorname{conf}(B_b)\right|.
