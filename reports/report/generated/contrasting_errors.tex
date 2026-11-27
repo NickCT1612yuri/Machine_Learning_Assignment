@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\small
+\caption{Banking77 test examples with exactly one correct prediction.}
+\label{tab:contrasting_errors}
+\begin{tabular}{@{}P{.34\linewidth}P{.17\linewidth}P{.19\linewidth}P{.22\linewidth}@{}}
+\toprule
+\textbf{Query} & \textbf{Gold intent} & \textbf{Hybrid SVM} & \textbf{Fine-tuned BGE}\\
+\midrule
+What is the maximum I can transfer before I incur fees? & transfer fee charged & top up limits & transfer fee charged\\
+Can you please identify the problem with my bank card? & card not working & unable to verify identity & card not working\\
+How do I top up my card using your app? I'm new to this. & topping up by card & transfer into account & topping up by card\\
+I think there has been a purchase made that wasn't by me. & card payment not recognised & card payment wrong exchange rate & card payment not recognised\\
+I have paid money into my account but it doesn't show. & balance not updated after cheque or cash deposit & balance not updated after cheque or cash deposit & balance not updated after bank transfer\\
+\bottomrule
+\end{tabular}
+\end{table}

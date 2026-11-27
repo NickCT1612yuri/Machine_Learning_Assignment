@@ -64,6 +64,12 @@ elementwise difference between the two padding modes is
 only. NB is used on the sparse nonnegative features because BGE values can
 be negative.
 
+One notebook cell configures the pipeline. It accepts \texttt{TOKENIZERS}
+and \texttt{STOP\_WORD\_OPTIONS} for lexical preprocessing, and
+\texttt{PADDING} for batched embeddings. Choose the feature and model search
+space with \texttt{REPRESENTATIONS} and \texttt{CLASSIFIERS}.
+\texttt{FAMILIES} selects the experiment branches.
+
 \subsection{Supervised fine-tuning}
 
 For Banking77, BGE-small is followed by dropout with probability \(0.1\) and a

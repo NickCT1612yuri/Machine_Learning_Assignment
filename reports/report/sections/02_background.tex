@@ -3,8 +3,8 @@
 \subsection{TF-IDF representation}
 
 Term frequency--inverse document frequency (TF-IDF) assigns a higher weight
-to terms that appear frequently in a query and infrequently in the fit corpus
-\cite{tfidf}. For a term \(t\) observed in document \(d\), the implementation uses
+to terms that appear frequently in a query and infrequently in the fit corpus. Sublinear weighting reduces the influence of repeated service
+words such as \emph{card} and \emph{account}. For a term \(t\) observed in document \(d\), the implementation uses
 \[
   w_{t,d} = (1+\log \mathrm{tf}_{t,d})
             \left[\log\frac{1+N}{1+\mathrm{df}_{t}}+1\right],
@@ -30,7 +30,7 @@ returns decision scores.
 \subsection{Pretrained encoder and fine-tuning}
 
 BGE-small-en-v1.5 is an English sentence encoder with 12 Transformer layers
-and a hidden dimension of 384 \cite{bge}. We use the last-layer CLS vector. In
+and a hidden dimension of 384. Its compact size suits Colab, and contrastive pretraining targets sentence representations. We use the last-layer CLS vector. In
 the frozen pipeline, the encoder produces fixed vectors that a linear classifier
 can reuse. In the fine-tuned pipeline, labels supervise the encoder and
 classification head jointly. This changes the representation available to the
@@ -49,3 +49,15 @@ support. With \(K\) classes and class-wise precision \(P_k\) and recall \(R_k\),
 Undefined divisions are assigned zero. Macro-F1 therefore depends on the
 precision and recall of individual intents alongside the overall correctness
 summarized by accuracy.
+
+For class probability \(p_{ik}\) and gold class \(y_i\), the multiclass Brier
+score is the mean squared probability error across \(N\) test queries:
+\[
+  \mathrm{Brier}=\frac{1}{N}\sum_{i=1}^{N}\sum_{k=1}^{K}
+    \left(p_{ik}-\mathbf{1}[y_i=k]\right)^2 .
+\]
+With 15 equal-width confidence bins \(B_b\), top-label calibration error is
+\[
+  \mathrm{ECE}=\sum_{\substack{b\\|B_b|>0}}\frac{|B_b|}{N}
+  \left|\operatorname{acc}(B_b)-\operatorname{conf}(B_b)\right|.
+\]

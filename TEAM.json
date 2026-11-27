@@ -8,13 +8,13 @@
     {
       "name": "Nguyễn Trọng Nhân",
       "student_id": "2452883",
-      "email": "",
+      "email": "nhan.nguyen2452883@hcmut.edu.vn",
       "contribution": "50% — Data inspection, split checks, TF-IDF features, classical classifier search and preprocessing ablations."
     },
     {
       "name": "Dương Minh Nhật",
       "student_id": "2452889",
-      "email": "",
+      "email": "nhat.duongminhnickct@hcmut.edu.vn",
       "contribution": "50% — Frozen BGE embeddings, fine-tuning, checkpoint selection, Colab execution and cross-dataset evaluation."
     }
   ],

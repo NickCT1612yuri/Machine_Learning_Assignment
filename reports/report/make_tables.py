@@ -2,8 +2,7 @@
 
 import csv
 import json
-import shutil
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import matplotlib
@@ -40,13 +39,24 @@ def read_csv(path):
         return list(csv.DictReader(handle))
 
 
+class Tex(str):
+    """Literal TeX generated from controlled values, never from query text."""
+
+
 def escape(value):
-    return ''.join({'_': r'\_', '%': r'\%', '&': r'\&', '#': r'\#'}.get(c, c) for c in str(value))
+    if isinstance(value, Tex):
+        return value
+    replacements = {'_': r'\_', '%': r'\%', '&': r'\&', '#': r'\#',
+                    '$': r'\$', '{': r'\{', '}': r'\}', '\\': r'\textbackslash{}',
+                    '~': r'\textasciitilde{}', '^': r'\textasciicircum{}'}
+    return ''.join(replacements.get(c, c) for c in str(value))
 
 
-def write_table(name, caption, columns, headings, rows, *, placement='htbp'):
+def write_table(name, caption, columns, headings, rows, *, placement='htbp', numbered=True):
+    title = (r'\caption{' + escape(caption) + '}', r'\label{tab:' + name + '}') if numbered else (
+        r'\caption*{' + escape(caption) + '}',)
     lines = [rf'\begin{{table}}[{placement}]', r'\centering', r'\small',
-             r'\caption{' + escape(caption) + '}', r'\label{tab:' + name + '}',
+             *title,
              r'\begin{tabular}{@{}' + columns + '@{}}', r'\toprule',
              ' & '.join(r'\textbf{' + escape(heading) + '}' for heading in headings) + r'\\',
              r'\midrule']
@@ -69,7 +79,6 @@ def save_chart(figure, name):
 def make_figures(banking):
     split_rows = read_csv(ROOT / 'features/splits.csv')
     fit = [row for row in split_rows if row['split'] == 'fit']
-    from collections import Counter
     import re
 
     counts = sorted(Counter(row['label'] for row in fit).values(), reverse=True)
@@ -132,7 +141,86 @@ def make_figures(banking):
     scale.update_ticks()
     save_chart(fig, 'confusion_errors')
 
-    shutil.copy2(HERE.parent / 'figures/pipeline.png', GENERATED / 'pipeline.png')
+    groups = [
+        ('Transfers', ('pending_transfer', 'transfer_timing', 'transfer_not_received_by_recipient',
+                       'balance_not_updated_after_bank_transfer', 'declined_transfer')),
+        ('Cards', ('card_arrival', 'card_delivery_estimate', 'lost_or_stolen_card',
+                   'declined_card_payment', 'card_not_working')),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.9))
+    for ax, (group, names) in zip(axes, groups):
+        indices = [labels.index(name) for name in names]
+        region = matrix[np.ix_(indices, indices)]
+        tick_labels = [name.replace('_', ' ') for name in names]
+        ax.imshow(region, cmap='Blues', vmin=0, vmax=matrix.max())
+        ax.set(title=group, xlabel='Predicted intent')
+        ax.set_xticks(range(len(names)), tick_labels, rotation=63, ha='right', fontsize=7)
+        ax.set_yticks(range(len(names)), tick_labels, fontsize=7)
+        for i, j in zip(*np.nonzero(region)):
+            ax.text(j, i, region[i, j], ha='center', va='center',
+                    color='white' if region[i, j] >= matrix.max() / 2 else 'black', fontsize=8)
+    save_chart(fig, 'confusion_detail')
+
+
+def write_eda_and_error_tables():
+    datasets = json.loads((RESULTS / 'dataset_eda.json').read_text(encoding='utf-8'))
+    rows = []
+    for name, values in datasets.items():
+        splits = values['splits']
+        smallest, largest = values['fit_per_class']
+        support = str(smallest) if smallest == largest else f'{smallest}–{largest}'
+        rows.append([name, values['labels'],
+                     '/'.join(f'{count:,}' for count in splits.values()),
+                     support,
+                     '/'.join(f'{x:g}' for x in values['test_words']),
+                     '/'.join(f'{x:g}' for x in values['test_bge_tokens']),
+                     f"{100*values['test_over_budget']/splits['test']:.2f}"])
+    write_table('dataset_eda', 'Dataset profiles. Lengths are test medians/P95; truncation is the '
+                'percentage of the test set above 64 BGE tokens.', 'lrrrrrr',
+                ('Dataset','Classes','Fit/val/test','Fit/class','Words','BGE tokens','Trunc. (%)'),
+                rows, placement='H', numbered=False)
+    examples = json.loads((RESULTS / 'eda_examples.json').read_text(encoding='utf-8'))
+    write_table('eda_examples', 'Banking77 examples after text cleaning.',
+                r'P{.24\linewidth}P{.71\linewidth}', ('Case', 'Query'), examples.items(),
+                placement='H', numbered=False)
+    counts = Counter(row['label'] for row in read_csv(ROOT / 'features/splits.csv') if row['split'] == 'fit')
+    labels = json.loads((ROOT / 'features/labels.json').read_text(encoding='utf-8'))
+    recalls = {row['']: row['recall'] for row in read_csv(RESULTS / 'finetuned_bge_classes.csv')}
+    ordered = sorted(counts, key=lambda label: (counts[label], int(label)))
+
+    def describe(indices):
+        return ', '.join(
+            rf"\emph{{{escape(labels[int(i)].replace('_', ' '))}}} ({counts[i]} fit, {percent(recalls[labels[int(i)]])}\% test recall)"
+            for i in indices)
+
+    (GENERATED/'class_examples.tex').write_text(
+        'The two smallest fit classes are ' + describe(ordered[:2]) +
+        '. Two classes at the upper end are ' + describe(ordered[-2:]) +
+        '. Test recall varies even among classes with similar fit support.\n', encoding='utf-8')
+
+    predictions = read_csv(RESULTS / 'predictions.csv')
+    rows = []
+    for correct, incorrect, limit in (('finetuned_bge', 'word_char_svm', 4), ('word_char_svm', 'finetuned_bge', 1)):
+        matches = [row for row in predictions if row[correct] == row['true'] != row[incorrect]]
+        seen = set()
+        for row in sorted(matches, key=lambda row: abs(len(row['text']) - 55)):
+            if row['true'] in seen:
+                continue
+            rows.append([row['text'], *(row[key].replace('_', ' ') for key in ('true', 'word_char_svm', 'finetuned_bge'))])
+            seen.add(row['true'])
+            if len(seen) == limit:
+                break
+    write_table('contrasting_errors', 'Banking77 test examples with exactly one correct prediction.',
+                r'P{.34\linewidth}P{.17\linewidth}P{.19\linewidth}P{.22\linewidth}',
+                ('Query', 'Gold intent', 'Hybrid SVM', 'Fine-tuned BGE'), rows, placement='H')
+
+    latency = json.loads((RESULTS / 'cpu_latency.json').read_text(encoding='utf-8'))
+    write_table('cpu_latency', f"Local CPU timing for {latency['n_test']:,} cleaned Banking77 test queries. "
+                f"One pass after warm-up, {latency['threads']} threads and neural batch size "
+                f"{latency['batch_size']}. Time is in seconds.", 'lrrr',
+                ('Pipeline', 'Representation', 'Prediction', 'Total'),
+                [[row['model'], *(f"{row[key]:.3f}" for key in ('representation_s', 'prediction_s', 'total_s'))]
+                 for row in latency['runs']], placement='H')
 
 
 def write_cross_dataset(banking):
@@ -175,6 +263,22 @@ def write_cross_dataset(banking):
                 f'({ag_fit:,}/{ag_test:,} and {rt_fit:,}/{rt_test:,} fit/test).',
                 'llrrrr', ('Dataset', 'Family', 'Accuracy', 'Macro P', 'Macro R', 'Macro F1'),
                 rows, placement='H')
+    fig, ax = plt.subplots(figsize=(6.5, 2.9))
+    methods = [
+        ('Best hybrid TF-IDF', lambda name: name.startswith('word_char')),
+        ('Best frozen BGE', lambda name: name.startswith('bge_')),
+        ('Fine-tuned BGE', lambda name: name == 'finetuned_bge'),
+    ]
+    positions = np.arange(len(groups))
+    for i, ((label, accepts), color) in enumerate(zip(methods, ('#587a96', '#357869', '#a7483c'))):
+        scores = [max(100 * float(row['f1_macro']) for row in records if accepts(row['family']))
+                  for _, records in groups]
+        bars = ax.bar(positions + (i - 1) * .24, scores, .24, label=label, color=color)
+        ax.bar_label(bars, fmt='%.2f', fontsize=8, padding=2)
+    ax.set_xticks(positions, [title for title, _ in groups])
+    ax.set(ylabel='Test macro-F1 (%)', ylim=(0, 104))
+    ax.legend(loc='lower center', bbox_to_anchor=(.5, 1.01), ncol=3, fontsize=8, frameon=False)
+    save_chart(fig, 'cross_dataset')
 
 
 def write_validation_tables():
@@ -224,8 +328,10 @@ def write_training_tables():
     for candidate in read_csv(RESULTS / 'neural_candidates.csv'):
         head = 'Random' if candidate['initialisation'] == 'random head' else 'Warm LR'
         history = read_csv(ROOT / candidate['directory'] / 'history.csv')
+        coefficient, power = f"{float(candidate['lr']):.0e}".split('e')
+        learning_rate = Tex(rf'\({coefficient}\times10^{{{int(power)}}}\)')
         summary.append([
-            head, f"{float(candidate['lr']):g}", f"{len(history)}/{candidate['max_epochs']}",
+            head, learning_rate, f"{len(history)}/{candidate['max_epochs']}",
             candidate['best_epoch'], percent(candidate['validation_accuracy']),
             percent(candidate['validation_f1']),
         ])
@@ -248,7 +354,7 @@ def write_training_tables():
     files.extend((f'bge_{split}.npy', 384) for split in ('fit', 'val', 'test'))
     write_table('feature_files', 'Dimensions and sizes of the saved Banking77 feature matrices.',
                 'lrr', ('Feature file', 'Columns', 'MiB'),
-                [[name, f'{columns:,}', f"{manifest[name]['bytes']/1024**2:.2f}"]
+                [[Tex(r'\texttt{' + escape(name) + '}'), f'{columns:,}', f"{manifest[name]['bytes']/1024**2:.2f}"]
                  for name, columns in files], placement='H')
 
 
@@ -304,9 +410,9 @@ def main():
         word = ('1' if cfg['max_ngram'] == 1 else f"1–{cfg['max_ngram']}") if tokenizer != '—' else '—'
         char = f"3–{cfg['char_max']}" if representation in ('char','word_char') else '—'
         rows.append([FAMILY_LABELS[family], tokenizer, stop, word, char,
-                     f"{cfg['param']:g}", percent(cfg['accuracy'])])
+                     f"{cfg['param']:g}", percent(cfg['accuracy']), percent(cfg['f1_macro'])])
     write_table('selected', 'Banking77 validation winners. Parameter is alpha for NB and C otherwise.',
-                'lccccrr', ('Family', 'Tokenizer', 'Stop words', 'Word', 'Char.', 'Param.', 'Val. Acc.'),
+                'lccccrrr', ('Family', 'Tokenizer', 'Stop words', 'Word', 'Char.', 'Param.', 'Val. Acc.', 'Val. F1'),
                 rows)
 
     banking = read_csv(RESULTS / 'test_results.csv')
@@ -332,6 +438,7 @@ def main():
     write_validation_tables()
     write_training_tables()
     write_test_diagnostics(banking)
+    write_eda_and_error_tables()
     make_figures(banking)
 
 

@@ -2,13 +2,15 @@
 
 \subsection{Corpus and split integrity}
 
-We use the pinned MTEB Banking77 release \cite{banking-data}. The source has
+We use the pinned MTEB Banking77 release. The source has
 9,993 development queries and 3,076 official test queries. The development
 split is partitioned approximately 85/15 with label stratification and seed 42.
 After cleaning, six fit rows and one validation row are excluded for exact
 matches across partitions. The official test rows retain their order and
 membership. The split manifest records the cleaned text, label and text hash
 for every row.
+
+\input{generated/dataset_eda.tex}
 
 \begin{table}[H]
 \centering
@@ -40,9 +42,9 @@ Fit queries containing detected negation & 25.86\% \\
 
 \subsection{Length, vocabulary and implications}
 
-Many intents have substantially fewer fit examples than the most frequent
-class, so a strong average accuracy can coexist with low recall for a particular
-intent. Query lengths are concentrated around a median of ten words
+\input{generated/class_examples.tex}
+
+Banking77 fit query lengths are concentrated around a median of ten words
 (Figure~\ref{fig:eda}). Tokenizing with BGE gives a mean of 16.19 subwords
 and a 95th percentile of 36, including special tokens. The 64-token budget
 truncates 24 fit queries (0.28\%).
@@ -61,3 +63,8 @@ does not distinguish the scope of each marker.
 excluded from the frequency plot for readability.}
 \label{fig:eda}
 \end{figure}
+
+\input{generated/eda_examples.tex}
+
+The overlap example is a cleaned training-source query that also occurs in
+test. The split procedure excludes that development copy.

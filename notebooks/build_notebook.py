@@ -25,6 +25,10 @@ Public data: https://huggingface.co/datasets/mteb/banking77
 Pretrained model: https://huggingface.co/BAAI/bge-small-en-v1.5
 Source: https://github.com/NickCT1612yuri/Machine_Learning_Assignment/tree/feature/banking77-final
 
+Shared executed notebook: https://colab.research.google.com/drive/1loXRsv8HjkInNHEPwgwoRmZPdsOhtDHV?usp=sharing
+AG News: https://huggingface.co/datasets/fancyzhx/ag_news
+Rotten Tomatoes: https://huggingface.co/datasets/cornell-movie-review-data/rotten_tomatoes
+
 Fixed fit/validation/test splits and pinned source revisions are embedded in the modules.
 Full training can take a substantial time on CPU. A GPU is recommended.
 '''),cell('markdown','## 1. Install the execution dependencies'),cell('code','''

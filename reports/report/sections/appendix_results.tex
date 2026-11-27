@@ -18,7 +18,12 @@ the 17 frozen BGE trials listed in Table~\ref{tab:frozen_grid}.
 }
 
 Unscaled frozen SVM peaks at \(C=3\), and increasing it to 30 lowers
-validation accuracy by 0.94 points. Unscaled frozen LR peaks at \(C=30\).
+validation accuracy by 0.94 points. Unscaled frozen LR, scaled frozen
+SVM and both hybrid linear heads reach their optima at the upper edge of
+their tested \(C\) ranges. Performance beyond those ranges is unmeasured.
+StandardScaler changes the geometry of unit-normalized embeddings and
+can amplify low-variance directions. In this grid, scaled SVM takes
+longer to fit and reaches a lower peak accuracy than the unscaled head.
 
 \clearpage
 \subsection{Neural training and saved representations}

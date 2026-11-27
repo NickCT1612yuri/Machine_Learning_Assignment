@@ -3,21 +3,21 @@
 \small
 \caption{Banking77 validation winners. Parameter is alpha for NB and C otherwise.}
 \label{tab:selected}
-\begin{tabular}{@{}lccccrr@{}}
+\begin{tabular}{@{}lccccrrr@{}}
 \toprule
-\textbf{Family} & \textbf{Tokenizer} & \textbf{Stop words} & \textbf{Word} & \textbf{Char.} & \textbf{Param.} & \textbf{Val. Acc.}\\
+\textbf{Family} & \textbf{Tokenizer} & \textbf{Stop words} & \textbf{Word} & \textbf{Char.} & \textbf{Param.} & \textbf{Val. Acc.} & \textbf{Val. F1}\\
 \midrule
-Word TF-IDF + NB & regex & Keep & 1–2 & — & 0.03 & 84.91\\
-Word TF-IDF + LR & regex & Keep & 1–2 & — & 16 & 88.38\\
-Word TF-IDF + SVM & regex & Keep & 1 & — & 1 & 88.45\\
-Hybrid TF-IDF + NB & regex & Keep & 1–2 & 3–5 & 0.03 & 86.38\\
-Hybrid TF-IDF + LR & regex & Keep & 1–2 & 3–5 & 64 & 89.19\\
-Hybrid TF-IDF + SVM & regex & Keep & 1–2 & 3–5 & 3 & 89.99\\
-Character TF-IDF + NB & — & — & — & 3–5 & 0.03 & 85.31\\
-Character TF-IDF + LR & — & — & — & 3–5 & 64 & 88.72\\
-Character TF-IDF + SVM & — & — & — & 3–5 & 1 & 88.18\\
-Frozen BGE + LR & — & — & — & — & 30 & 91.72\\
-Frozen BGE + SVM & — & — & — & — & 3 & 92.06\\
+Word TF-IDF + NB & regex & Keep & 1–2 & — & 0.03 & 84.91 & 84.06\\
+Word TF-IDF + LR & regex & Keep & 1–2 & — & 16 & 88.38 & 88.00\\
+Word TF-IDF + SVM & regex & Keep & 1 & — & 1 & 88.45 & 87.82\\
+Hybrid TF-IDF + NB & regex & Keep & 1–2 & 3–5 & 0.03 & 86.38 & 85.82\\
+Hybrid TF-IDF + LR & regex & Keep & 1–2 & 3–5 & 64 & 89.19 & 88.77\\
+Hybrid TF-IDF + SVM & regex & Keep & 1–2 & 3–5 & 3 & 89.99 & 89.85\\
+Character TF-IDF + NB & — & — & — & 3–5 & 0.03 & 85.31 & 84.77\\
+Character TF-IDF + LR & — & — & — & 3–5 & 64 & 88.72 & 88.46\\
+Character TF-IDF + SVM & — & — & — & 3–5 & 1 & 88.18 & 87.79\\
+Frozen BGE + LR & — & — & — & — & 30 & 91.72 & 91.64\\
+Frozen BGE + SVM & — & — & — & — & 3 & 92.06 & 91.87\\
 \bottomrule
 \end{tabular}
 \end{table}

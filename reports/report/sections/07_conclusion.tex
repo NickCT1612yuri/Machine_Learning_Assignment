@@ -13,3 +13,9 @@ the same banking service. Fine-tuning also improves macro-F1 over the
 frozen heads in both external tasks, with a larger gain on Rotten Tomatoes
 than on AG News. Frozen embeddings remain a practical choice when a
 small score gain would require a separate encoder training run for each task.
+
+\paragraph{Future work.}
+Repeat training across seeds to estimate training variability. Evaluate
+a 128- or 256-token limit on longer inputs such as AG News and measure
+the latency cost. Test abstention or clarification for ambiguous
+and out-of-scope banking requests on an independent dataset.

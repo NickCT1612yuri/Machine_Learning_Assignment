@@ -27,7 +27,9 @@ and 90.36\% macro-F1). The warm candidate peaked at epoch 5 of 5
 (Figure~\ref{fig:neural-training}). Reloading its selected checkpoint
 reproduced the saved validation probabilities exactly. The candidates
 also differ in normalization and learning rate, so the comparison
-measures each configuration as a whole.
+measures each configuration as a whole. Warm LR gains 0.07 validation
+accuracy points from epoch 4 to 5. Its peak coincides with the epoch
+budget, leaving performance beyond epoch 5 unmeasured.
 
 \subsection{Banking77 held-out comparison}
 
@@ -71,17 +73,27 @@ The aggregate ablation cannot identify which deleted terms account for the
 difference. Removing the character block changes both information and the
 total feature norm under the same \(C\).
 
+\clearpage
 \subsection{Cross-dataset comparison}
 \label{sec:cross-dataset}
 
-AG News has four topic labels \cite{agnews}. Rotten Tomatoes has two
-sentiment labels \cite{rotten}. Table~\ref{tab:cross_dataset} combines the
+AG News has four topic labels. Rotten Tomatoes has two
+sentiment labels. Table~\ref{tab:cross_dataset} combines the
 Banking77 Colab run with earlier CPU runs on those datasets. The external
-runs reuse the selected classical configurations and use validation sets of
-1,000 and 1,066 examples, respectively. Each encoder was warm-started with
+runs reuse the classical settings without retuning \(C\) or \(\alpha\).
+Validation sets of 1,000 and 1,066 examples select the fine-tuning
+checkpoints. Each encoder was warm-started with
 its own fitted logistic head and trained for up to five epochs at \(10^{-5}\).
 
 \input{generated/cross_dataset.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.94\linewidth]{cross_dataset.pdf}
+\caption{Highest observed test macro-F1 per method family from
+Table~\ref{tab:cross_dataset}. The maxima summarize recorded test scores.}
+\label{fig:cross-macro}
+\end{figure}
 
 Hybrid TF-IDF + NB is the strongest sparse baseline on both external
 corpora. Its macro-F1 is 86.82\% on AG News and 74.37\% on Rotten

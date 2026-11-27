@@ -79,12 +79,6 @@
     },
     {
       "check": "external dataset metrics from predictions",
-      "study": "cross_dataset",
-      "rows": 6,
-      "status": "PASS"
-    },
-    {
-      "check": "external dataset metrics from predictions",
       "study": "cross_dataset_full",
       "rows": 12,
       "status": "PASS"
@@ -92,9 +86,7 @@
   ],
   "technical_status": "PASS",
   "unverified_submission_items": [
-    "dataset_registration",
-    "Member 1: email intentionally blank or unconfirmed",
-    "Member 2: email intentionally blank or unconfirmed"
+    "dataset_registration"
   ],
   "submission_ready": false
 }

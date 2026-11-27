@@ -1,7 +1,0 @@
-{
-  "report": "HCMUT report and editable LaTeX source with Colab Banking77 results and equal contribution shares",
-  "pdf_compilation": "XeLaTeX TeX Live 2026, 20 A4 pages, visual check and Table 9 verified",
-  "banking77": "Full hosted Colab run on Tesla T4; 12 model families and feature checksums verified",
-  "external_datasets": "Earlier local CPU runs on AG News and Rotten Tomatoes retained with separate provenance",
-  "notebook": "Full hosted run confirmed by imported verifier and execution context; embedded source checked"
-}

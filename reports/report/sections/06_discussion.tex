@@ -20,6 +20,14 @@ Axes use the intent IDs in the split manifest.}
 
 \input{generated/confusions.tex}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{confusion_detail.pdf}
+\caption{Named transfer and card confusions. Counts show within-group
+off-diagonal errors. Blank cells have zero such errors.}
+\label{fig:confusions-detail}
+\end{figure}
+
 Card delivery shows a similar boundary. The test query “How do I locate my
 card?” is labeled \emph{card arrival} and predicted as \emph{lost or stolen
 card}. The text leaves open whether the card has already been delivered.
@@ -34,6 +42,11 @@ SVM and fine-tuned BGE reach 89.45\% and 93.35\% accuracy. On the other
 in the marker subset, with a wider gap between models. The subset covers
 61 observed intents, and the detector flags surface tokens. The measured
 gap is conditional on the subset's label mix and the marker definition.
+
+\input{generated/contrasting_errors.tex}
+
+The contrasting examples illustrate ambiguity about the banking service
+or transaction status. Each model can succeed when the other fails.
 
 \subsection{Model trade-offs and probability quality}
 
@@ -50,8 +63,13 @@ The random-head and warm Banking77 runs take 324.37 and 163.89 seconds,
 respectively, for training and validation on the Colab Tesla T4. The
 selected model's forward pass takes 3.39 seconds over 3,076 test queries.
 Classical prediction timers cover only classifiers operating on saved
-features. A comparison of end-to-end latency would also require timing
-feature extraction on new inputs.
+features. Table~\ref{tab:cpu_latency} adds a controlled local CPU
+comparison on the same cleaned test queries. The representation column
+includes TF-IDF transform, frozen tokenization and encoder forward, or
+fine-tuned tokenization. Fine-tuned prediction includes encoder and head
+forward. Model loading and disk I/O are outside these timings.
+
+\input{generated/cpu_latency.tex}
 
 Fine-tuned BGE gives a multiclass Brier score of 0.09740 and a 15-bin
 top-label expected calibration error (ECE) of 0.01519. Frozen BGE + LR has
@@ -65,7 +83,7 @@ The reported models use one development split and one training seed.
 Bootstrap resampling of held-out queries covers variability due to test
 sampling for fixed models. Variation due to a new split, another seed or
 additional hyperparameter search remains unknown. Earlier iterations of
-the project inspected the public Banking77 test set. Evaluation on future
+the project inspected the public Banking77 test set. The final run selects all configurations and checkpoints on validation. Evaluation on future
 queries would require an independent test sample.
 
 Exact overlap filtering cannot account for paraphrases or determine what a
