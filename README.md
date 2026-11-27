@@ -29,7 +29,7 @@ the complete hosted Colab run on a Tesla T4. The execution context is in
 and source manifest are in `reports/provenance/`.
 
 Open the [shared Colab with outputs](https://colab.research.google.com/drive/1loXRsv8HjkInNHEPwgwoRmZPdsOhtDHV?usp=sharing) or view the [archived run](notebooks/Banking77_Colab_Run.ipynb).
-Open the [runnable notebook in Colab](https://colab.research.google.com/github/NickCT1612yuri/Machine_Learning_Assignment/blob/feature/banking77-final/notebooks/Banking77_Colab.ipynb) or upload `notebooks/Banking77_Colab.ipynb`. Choose a fresh GPU runtime and **Runtime → Run all**. The notebook restores its embedded code, installs dependencies and downloads public data and model weights. Set `RUN_EXTERNAL=True` to also repeat the AG News and Rotten Tomatoes comparison.
+Open the [runnable notebook in Colab](https://colab.research.google.com/github/NickCT1612yuri/Machine_Learning_Assignment/blob/main/notebooks/Banking77_Colab.ipynb) or upload `notebooks/Banking77_Colab.ipynb`. Choose a fresh GPU runtime and **Runtime → Run all**. The notebook restores its embedded code, installs dependencies and downloads public data and model weights. Set `RUN_EXTERNAL=True` to also repeat the AG News and Rotten Tomatoes comparison.
 
 The [PDF report](reports/report/main.pdf) uses the supplied HCMUT format. Run `python build_report.py` from the project root to build it from the editable source. The [report README](reports/report/README.md) lists the font and LaTeX dependencies. The Colab notebook runs and verifies the Banking77 benchmark.
 
@@ -66,7 +66,6 @@ For cached offline execution, set `HF_HOME` to your Hugging Face cache directory
 | `reports/results/` | Validation grids, selections, test predictions, metrics, ablations and error analysis |
 | `reports/verification.json` | Technical verification and unconfirmed submission items |
 | `TEAM.json` | Course, member and submission declarations |
-| `docs/Assignment.pdf` | Supplied assignment brief |
 
 Extracted features, predictions and fitted classifiers are included with this branch. Large neural checkpoints use Git LFS; run `git lfs pull` after cloning to obtain them once the branch is published. The brief requests a ZIP with `notebooks/`, `modules/`, `reports/` and `features/` at submission time; the working project remains directly accessible as ordinary files.
 

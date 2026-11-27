@@ -106,7 +106,6 @@ def baseline_search(corpus, output, padding='dynamic', batch_size=64,
         matrices = load_sparse(output / 'features' / f'{name}.h5')
         model = make_classifier(selected['classifier'], selected['param']).fit(matrices['fit'], corpus.y['fit'])
         joblib.dump(dict(vectorizer=vec, model=model), output / 'models' / f'{name}.joblib')
-        np.save(output / 'models' / f'{name}_val.npy', model.predict(matrices['val']))
     if use_bge:
         print('Encoding frozen BGE', flush=True)
         started = time.perf_counter()
@@ -149,7 +148,6 @@ def search_bge(corpus, output, embeddings, extraction_seconds=float('nan')):
             if name not in winners or selection_key(row)>selection_key(winners[name]):
                 winners[name]=row
                 joblib.dump(model,output/'models'/f'{name}.joblib')
-                np.save(output/'models'/f'{name}_val.npy',model.predict(embeddings['val']))
     return rows,winners
 
 

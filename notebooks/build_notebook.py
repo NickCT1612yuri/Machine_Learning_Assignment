@@ -23,7 +23,7 @@ Use **Runtime → Change runtime type → GPU**, then **Runtime → Run all**.
 
 Public data: https://huggingface.co/datasets/mteb/banking77
 Pretrained model: https://huggingface.co/BAAI/bge-small-en-v1.5
-Source: https://github.com/NickCT1612yuri/Machine_Learning_Assignment/tree/feature/banking77-final
+Source: https://github.com/NickCT1612yuri/Machine_Learning_Assignment
 
 Shared executed notebook: https://colab.research.google.com/drive/1loXRsv8HjkInNHEPwgwoRmZPdsOhtDHV?usp=sharing
 AG News: https://huggingface.co/datasets/fancyzhx/ag_news
