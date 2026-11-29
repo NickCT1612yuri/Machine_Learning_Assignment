@@ -1,4 +1,0 @@
-{
-  "family": "finetuned_bge",
-  "basis": "validation Accuracy then Macro-F1"
-}

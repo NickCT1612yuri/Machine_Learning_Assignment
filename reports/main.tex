@@ -1,0 +1,1092 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+% ---------------------------------------------------------------- HCMUT layout
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,float,longtable}
+\usepackage{graphicx,xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[a4paper,left=30mm,right=20mm,top=30mm,bottom=25mm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% Allow for the logo and both lines while preserving the reference margins.
+\setlength{\headheight}{30.54pt}
+\addtolength{\headsep}{-0.54pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\raisebox{-0.3\height}{\includegraphics[height=9mm]{bachkhoa_logo.png}}\hspace{2mm}%
+  \small\begin{tabular}[b]{@{}l@{}}Ho Chi Minh City University of Technology\\Faculty of Computer Science and Engineering\end{tabular}}
+\fancyfoot[L]{\footnotesize Machine Learning Assignment --- Task 2: Text Classification}
+\fancyfoot[R]{\footnotesize Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{}
+
+\graphicspath{{figures/}}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother % float-only pages start at the top
+
+\begin{document}
+% The contents page restarts page numbering after the cover.
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=3pt, rounded corners=15pt, blue!70!black]
+    ($(current page.north west)+(0.4cm,-0.4cm)$) rectangle ($(current page.south east)+(-0.4cm,0.4cm)$);
+  \draw[line width=0.4pt, rounded corners=15pt, blue!70!black]
+    ($(current page.north west)+(0.7cm,-0.7cm)$) rectangle ($(current page.south east)+(-0.7cm,0.7cm)$);
+\end{tikzpicture}
+\centering
+{\large Vietnam National University, Ho Chi Minh City\\
+University of Technology\\
+Faculty of Computer Science and Engineering\par}
+\vspace{1.0cm}
+\includegraphics[width=4.2cm]{bachkhoa_logo.png}\par
+\vspace{1.2cm}
+{\LARGE\bfseries Machine Learning Assignment Report\par}
+\vspace{0.3cm}
+{\large Course code: CO3117\par}
+\vspace{0.6cm}
+\rule{0.8\textwidth}{0.6pt}\par
+\vspace{0.4cm}
+{\Large\bfseries Task 2: Text Data\par}
+\vspace{0.5cm}
+{\LARGE\bfseries Banking77 Intent Classification\\[0.15cm] with Lexical and Semantic Representations\par}
+\vspace{0.4cm}
+{\large TF-IDF \;$\cdot$\; frozen BGE-small \;$\cdot$\; fine-tuned BGE-small\par}
+\vspace{0.3cm}
+\rule{0.8\textwidth}{0.6pt}\par
+\vspace{1.5cm}
+{\large
+\begin{tabular}{@{}l l l@{}}
+Instructor: & Trương Vĩnh Lân & \\[0.3cm]
+Students:   & Nguyễn Trọng Nhân & 2452883 \\
+            & Dương Minh Nhật & 2452889 \\
+\end{tabular}\par}
+\vfill
+{\normalsize Ho Chi Minh City, Semester I, Academic Year 2026--2027\par}
+\vspace*{0.6cm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+{\setlength{\parskip}{0pt}\tableofcontents}
+\newpage
+\section*{Abstract}
+\phantomsection
+\addcontentsline{toc}{section}{Abstract}
+
+We compare TF-IDF, frozen BGE-small embeddings and fine-tuned BGE-small
+on 77 banking intents. On the 3,076 Banking77 test queries, the fine-tuned
+model reaches 93.86\% accuracy and 93.84\% macro-F1. Hybrid TF-IDF with
+linear SVM reaches 90.95\% macro-F1, while frozen BGE with logistic
+regression reaches 93.43\%. The paired interval for the gain over frozen
+logistic regression includes zero. In separate runs, fine-tuning improves
+macro-F1 by 0.63 points over the best frozen head on AG News and 2.44
+points on Rotten Tomatoes. On Banking77, the remaining errors mostly
+confuse different transaction or delivery states within the same service.
+\section{Introduction}
+
+A customer asking when a transfer will clear may use the same words as
+someone whose recipient never got the money. The right reply depends on
+which problem they mean. Banking77 \cite{banking} tests this distinction by
+assigning one of 77 intent labels to each English query.
+
+Following the course brief \cite{brief}, we build a traditional TF-IDF
+pipeline, a pipeline on frozen pretrained sentence embeddings, and an
+end-to-end fine-tuned encoder, and compare them on the same splits. The experiments ask which text
+features help on Banking77, how much fine-tuning adds, and whether the
+same methods help on news topics and movie-review sentiment.
+\section{Background}
+
+\subsection{TF-IDF representation}
+
+TF-IDF \cite{tfidf} downweights words such as \emph{card} and
+\emph{account} when they occur across many queries. The logarithm also tempers repetition within
+one query. For term \(t\) in document \(d\), we use
+\[
+  w_{t,d} = (1+\log \mathrm{tf}_{t,d})
+            \left[\log\frac{1+N}{1+\mathrm{df}_{t}}+1\right],
+\]
+where \(N\) is the number of fit documents and \(\mathrm{df}_t\) counts
+those containing \(t\). Word bigrams capture short phrases. Character
+n-grams share features across spellings and inflections. We normalize
+each block before concatenation, so the hybrid vector has norm
+\(\sqrt{2}\) when both blocks are nonzero.
+
+\subsection{Classical classifiers}
+
+Multinomial Naive Bayes (NB) \cite{manning} applies a smoothed count model to nonnegative
+TF-IDF weights. Logistic regression (LR) learns linear scores and uses
+softmax to turn them into probabilities. Linear SVM \cite{liblinear} fits one-vs-rest
+scores with squared hinge loss. Its highest score gives the prediction.
+All three use the scikit-learn implementations \cite{sklearn}.
+
+\subsection{Pretrained encoder and fine-tuning}
+
+BGE-small-en-v1.5 \cite{bge} is a 12-layer English sentence encoder with
+the BERT architecture \cite{bert}, trained contrastively to represent text meaning. We use its 384-dimensional final CLS vector.
+With frozen BGE, the same vectors can train several classifiers.
+Fine-tuning updates both the encoder and classifier using the task labels.
+
+\subsection{Evaluation metrics}
+
+Accuracy is the fraction of correct predictions. Macro metrics give each
+class the same weight. With \(K\) classes, precision \(P_k\) and recall \(R_k\),
+\[
+  F_{1,k}=\frac{2P_kR_k}{P_k+R_k}, \qquad
+  F_{1,\mathrm{macro}}=\frac{1}{K}\sum_{k=1}^{K}F_{1,k}.
+\]
+We assign zero when a division is undefined.
+
+For class probability \(p_{ik}\) and gold class \(y_i\), the multiclass
+Brier score measures squared probability error over \(N\) test queries:
+\[
+  \mathrm{Brier}=\frac{1}{N}\sum_{i=1}^{N}\sum_{k=1}^{K}
+    \left(p_{ik}-\mathbf{1}[y_i=k]\right)^2 .
+\]
+Expected calibration error \cite{guo} compares accuracy and mean top-label
+confidence within 15 equal-width confidence bins \(B_b\):
+\[
+  \mathrm{ECE}=\sum_{\substack{b\\|B_b|>0}}\frac{|B_b|}{N}
+  \left|\operatorname{acc}(B_b)-\operatorname{conf}(B_b)\right|.
+\]
+\section{Data and exploratory analysis}
+
+\subsection{Corpus and split integrity}
+
+We split the 9,993 Banking77 development queries approximately 85/15
+with label stratification and seed 42. We removed six fit queries and
+one validation query that matched text in another split after cleaning.
+The 3,076 official test queries stayed in their original order.
+Table~\ref{tab:profiles} profiles Banking77 and the two external corpora
+used in Section~\ref{sec:cross-dataset}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Dataset profiles. Lengths are test medians/P95; truncation is the percentage of the test set above 64 BGE tokens.}
+\label{tab:profiles}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Dataset} & \textbf{Classes} & \textbf{Fit/val/test} & \textbf{Fit/class} & \textbf{Words} & \textbf{BGE tokens} & \textbf{Trunc. (\%)}\\
+\midrule
+Banking77 & 77 & 8,488/1,498/3,076 & 30–159 & 9/24 & 13/31 & 0.16\\
+AG News & 4 & 2,000/1,000/7,600 & 500 & 37/53 & 49/71 & 9.99\\
+Rotten Tomatoes & 2 & 2,000/1,066/1,066 & 1000 & 18.5/34 & 27/48 & 0.09\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Banking77 split sizes and fit-corpus statistics.}
+\label{tab:banking-data}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Statistic} & \textbf{Value} \\
+\midrule
+Intent classes & 77 \\
+Fit / validation / test queries & 8,488 / 1,498 / 3,076 \\
+Fit queries per intent, min--max & 30--159 \\
+Blank or missing queries, train / test & 0 / 0 \\
+Within-split exact duplicates, train / test & 0 / 0 \\
+Words per fit query, mean / median / P95 / max & 11.97 / 10 / 29 / 79 \\
+Distinct word types in fit & 2,243 \\
+Fit word types observed once & 38.12\% \\
+Fit queries containing detected negation & 25.86\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\linewidth]{class_balance.pdf}
+\caption{Fit queries by intent, sorted by class frequency.}
+\end{figure}
+
+\subsection{Length, vocabulary and implications}
+
+The two smallest fit classes, \emph{contactless not working} (30 fit
+queries) and \emph{virtual card not working} (35), reach 92.50\% and
+90.00\% test recall with the fine-tuned model. Two classes at the upper
+end, \emph{direct debit payment not recognised} (155) and \emph{card
+payment fee charged} (159), reach 85.00\% and 90.00\%. Test recall
+therefore does not simply follow fit support.
+
+The 64-token budget covers nearly all fit queries. The 95th percentile
+is 36 BGE tokens and only 24 fit queries (0.28\%) are truncated.
+Frequent words such as \emph{transfer} name the service, while words
+such as \emph{pending} help distinguish the intent. We test bigrams and
+stop-word removal to see which of these cues the models use.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.96\linewidth]{eda_summary.pdf}
+\caption{Fit word-count distribution and frequent content words. Stop words are
+excluded from the frequency plot for readability.}
+\label{fig:eda}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Banking77 examples after text cleaning.}
+\label{tab:examples}
+\begin{tabular}{@{}P{.24\linewidth}P{.71\linewidth}@{}}
+\toprule
+\textbf{Case} & \textbf{Query}\\
+\midrule
+Typical fit query & What type of card can I use to top up?\\
+Longest fit query & Hearing back from us regarding your important verification results may take 10 minutes to one hour time. If verification results do fail, double-check to make sure all of your images are clear -- make sure your photos have no glare or blurring. Note: These photos need to be readable as well. You also need to be 18 years of age or older. You must be a resident of Switzerland or the European Economic Area to open a new account.\\
+Negation marker & If my identy verifacation hasn't gone through can I use my account?\\
+Removed train/test overlap & How do I unblock my PIN?\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In Table~\ref{tab:examples}, the last example occurs in both source
+splits; its development copy was removed.
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Preprocessing and feature persistence}
+
+We decode HTML entities, remove markup and backslashes, and normalize
+whitespace. We drop queries left empty after cleaning. BGE receives the
+cleaned text and applies its own lower-casing WordPiece tokenizer. TF-IDF lowercases text and keeps terms seen in at least
+two fit documents. All three branches use the same splits.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.98\linewidth]{pipeline.png}
+\caption{Banking77 pipeline. Fit rows train representations and classifiers,
+validation selects their configurations, and held-out rows measure performance.}
+\label{fig:pipeline}
+\end{figure}
+
+We save sparse TF-IDF matrices as HDF5, one file per distinct selected
+configuration, and BGE vectors as float32 NumPy arrays. Classical classifiers fit on the reloaded features.
+The neural checkpoint includes weights, tokenizer and encoder config.
+
+\subsection{Classical search space}
+
+The lexical sweep covers 252 configurations. Character-only TF-IDF
+tests 3--5 and 3--6 character n-grams within word boundaries. Hybrid
+TF-IDF uses 3--5 character n-grams and varies the word settings.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Banking77 classical hyperparameter search.}
+\label{tab:search}
+\begin{tabular}{@{}P{.33\linewidth}P{.59\linewidth}@{}}
+\toprule
+\textbf{Component} & \textbf{Choices} \\
+\midrule
+Word tokenizer & Contraction-aware regex or whitespace split \\
+Stop words & Retain or remove the scikit-learn English list \\
+Word n-grams & \(1\) or \(1\)--\(2\) \\
+Lexical NB smoothing \(\alpha\) & 0.01, 0.03, 0.1, 0.3, 1, 3 \\
+Lexical LR \(C\) & 1, 4, 16, 64 \\
+Lexical SVM \(C\) & 0.1, 0.3, 1, 3 \\
+Frozen BGE LR and SVM \(C\) & 0.003, 0.03, 0.3, 3, 30 \\
+Standardized BGE LR \(C\) & 0.0003, 0.003, 0.03, 0.3 \\
+Standardized BGE SVM \(C\) & 0.0003, 0.003, 0.03 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 17 frozen BGE configurations use unit-normalized CLS vectors.
+We fit any scaler on the fit split and restrict NB to TF-IDF, since
+BGE vectors can contain negative values. With attention masks, dynamic
+and fixed padding differ by at most \(1.34\times10^{-7}\) on 16 inputs per
+split on Colab. The notebook's configuration cell controls tokenization,
+stop words, padding, feature families and classifiers.
+
+\subsection{Supervised fine-tuning}
+
+We train BGE-small and a 77-class linear head jointly with AdamW
+\cite{adamw} and cross-entropy, using dropout of \(0.1\). One run starts with a random
+head and raw CLS vectors. The other uses normalized CLS vectors and
+starts from the frozen-BGE logistic regression head, which gives
+91.72\% validation accuracy before any encoder updates.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Banking77 fine-tuning configuration.}
+\label{tab:neural-settings}
+\begin{tabular}{@{}P{.36\linewidth}P{.56\linewidth}@{}}
+\toprule
+\textbf{Setting} & \textbf{Value} \\
+\midrule
+Encoder learning rate, random / warm & \(2\times 10^{-5}\) / \(1\times 10^{-5}\) \\
+Head learning rate & Five times the encoder learning rate \\
+Epoch cap, random / warm & 10 / 5 \\
+Batch size and token budget & 32 queries and 64 tokens \\
+Optimizer and weight decay & AdamW, 0.01 \\
+Schedule & 10\% warm-up, then linear decay \\
+Gradient clipping & Global norm 1.0 \\
+Patience, random / warm & 10 / 3 validation epochs \\
+Seed and device & 42, Colab Tesla T4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Selection and uncertainty}
+
+We choose configurations and checkpoints by validation accuracy, using
+macro-F1 to break ties. Test intervals use 1,000 bootstrap samples \cite{efron}
+with seed 42. For paired comparisons, we resample the same queries for
+both fitted models.
+\section{Results}
+\label{sec:results}
+
+\subsection{Banking77 model selection}
+
+On validation, hybrid TF-IDF with SVM leads the lexical models at
+89.99\% accuracy. Frozen BGE with SVM reaches 92.06\%. Both selected
+frozen heads use unscaled vectors. Warm fine-tuning reaches 92.46\%
+accuracy and 92.34\% macro-F1.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Banking77 validation winners. Parameter is alpha for NB and C otherwise.}
+\label{tab:selected}
+\begin{tabular}{@{}lccccrrr@{}}
+\toprule
+\textbf{Family} & \textbf{Tokenizer} & \textbf{Stop words} & \textbf{Word} & \textbf{Char.} & \textbf{Param.} & \textbf{Val. Acc.} & \textbf{Val. F1}\\
+\midrule
+Word TF-IDF + NB & regex & Keep & 1–2 & — & 0.03 & 84.91 & 84.06\\
+Word TF-IDF + LR & regex & Keep & 1–2 & — & 16 & 88.38 & 88.00\\
+Word TF-IDF + SVM & regex & Keep & 1 & — & 1 & 88.45 & 87.82\\
+Hybrid TF-IDF + NB & regex & Keep & 1–2 & 3–5 & 0.03 & 86.38 & 85.82\\
+Hybrid TF-IDF + LR & regex & Keep & 1–2 & 3–5 & 64 & 89.19 & 88.77\\
+Hybrid TF-IDF + SVM & regex & Keep & 1–2 & 3–5 & 3 & 89.99 & 89.85\\
+Character TF-IDF + NB & — & — & — & 3–5 & 0.03 & 85.31 & 84.77\\
+Character TF-IDF + LR & — & — & — & 3–5 & 64 & 88.72 & 88.46\\
+Character TF-IDF + SVM & — & — & — & 3–5 & 1 & 88.18 & 87.79\\
+Frozen BGE + LR & — & — & — & — & 30 & 91.72 & 91.64\\
+Frozen BGE + SVM & — & — & — & — & 3 & 92.06 & 91.87\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Banking77 neural checkpoint selection on Colab. Validation metrics are in percent.}
+\label{tab:neural_summary}
+\begin{tabular}{@{}lcrrrr@{}}
+\toprule
+\textbf{Head} & \textbf{Encoder LR} & \textbf{Epochs run} & \textbf{Best epoch} & \textbf{Accuracy} & \textbf{Macro F1}\\
+\midrule
+Random & \(2\times10^{-5}\) & 10/10 & 8 & 90.52 & 90.36\\
+Warm LR & \(1\times10^{-5}\) & 5/5 & 5 & 92.46 & 92.34\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.88\linewidth]{training.pdf}
+\caption{Fit loss and validation accuracy over completed Banking77 epochs.}
+\label{fig:neural-training}
+\end{figure}
+
+Both runs finished on the Colab T4. The random head peaked at epoch 8
+of 10, and the warm head peaked at epoch 5 of 5. Accuracy in the warm
+run rose just 0.07 points from epoch 4 to 5. The runs also differed in
+learning rate and CLS normalization, which may account for some of the
+gap. Reloading the warm checkpoint reproduced its validation
+probabilities exactly.
+
+\subsection{Banking77 held-out comparison}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Banking77 held-out results in percent on the 3,076 official test queries.}
+\label{tab:banking_test}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Family} & \textbf{Accuracy} & \textbf{Macro P} & \textbf{Macro R} & \textbf{Macro F1}\\
+\midrule
+Word TF-IDF + NB & 85.73 & 86.38 & 85.72 & 85.65\\
+Word TF-IDF + LR & 89.17 & 89.64 & 89.17 & 89.18\\
+Word TF-IDF + SVM & 89.11 & 89.55 & 89.10 & 89.09\\
+Hybrid TF-IDF + NB & 89.17 & 89.56 & 89.17 & 89.14\\
+Hybrid TF-IDF + LR & 91.06 & 91.44 & 91.06 & 91.07\\
+Hybrid TF-IDF + SVM & 90.96 & 91.21 & 90.96 & 90.95\\
+Character TF-IDF + NB & 86.44 & 86.79 & 86.44 & 86.36\\
+Character TF-IDF + LR & 90.21 & 90.58 & 90.21 & 90.21\\
+Character TF-IDF + SVM & 90.25 & 90.50 & 90.24 & 90.21\\
+Frozen BGE + LR & 93.43 & 93.74 & 93.43 & 93.43\\
+Frozen BGE + SVM & 93.34 & 93.63 & 93.33 & 93.32\\
+Fine-tuned BGE & 93.86 & 94.09 & 93.85 & 93.84\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.80\linewidth]{comparison.pdf}
+\caption{Banking77 held-out macro-F1 with 95\% bootstrap intervals.
+Families are ordered by validation accuracy.}
+\label{fig:banking-comparison}
+\end{figure}
+
+All three classifiers score higher on test macro-F1 with both word and
+character features than with words alone. These runs tune hyperparameters
+separately, so the ablation below is a cleaner check of the character
+block. Frozen BGE already reaches 93.32--93.43\% macro-F1. Fine-tuning
+lifts it to 93.84\% (95\% interval 92.89--94.58\%). Hybrid LR and frozen
+LR edge out their SVM counterparts on test, although the SVMs led on
+validation.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Paired Banking77 test macro-F1 gains for fine-tuned BGE in percentage points.}
+\label{tab:paired_summary}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Compared with} & \textbf{Mean gain} & \textbf{95\% paired interval}\\
+\midrule
+Hybrid TF-IDF + SVM & +2.92 & [+2.07, +3.78]\\
+Frozen BGE + LR & +0.42 & [-0.03, +0.84]\\
+Frozen BGE + SVM & +0.52 & [+0.03, +1.01]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The paired mean gain over hybrid SVM is 2.92 points. The gain over
+frozen LR is 0.42 points, and its interval includes zero. The gain over
+frozen SVM is 0.52 points, with a lower bound of just 0.03. The frozen
+encoder closes most of the gap between hybrid SVM and the tuned model.
+
+\subsection{Controlled preprocessing ablations}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Controlled hybrid-SVM ablations on Banking77 validation. Scores are in percent.}
+\label{tab:ablations}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Change from anchor} & \textbf{Accuracy} & \textbf{Macro P} & \textbf{Macro R} & \textbf{Macro F1} & \textbf{F1 gap (pp)}\\
+\midrule
+Anchor & 89.99 & 90.32 & 89.83 & 89.85 & +0.00\\
+Remove stop words & 87.58 & 87.47 & 87.38 & 87.19 & -2.66\\
+Whitespace & 89.19 & 89.73 & 89.20 & 89.19 & -0.66\\
+Unigrams & 87.92 & 88.00 & 87.52 & 87.49 & -2.36\\
+Word only & 88.05 & 88.47 & 87.52 & 87.69 & -2.16\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The anchor keeps stop words and uses regex word 1--2 grams,
+character 3--5 grams and \(C=3\). Removing stop words costs 2.66
+macro-F1 points. Using only unigrams costs 2.36. Function words can
+change what a customer is asking, and bigrams preserve phrases such as
+\emph{still pending}. Dropping the character block costs 2.16 points
+but also changes the feature norm at the same \(C\).
+
+\subsection{Cross-dataset comparison}
+\label{sec:cross-dataset}
+
+Table~\ref{tab:cross_dataset} combines the Banking77 run on Colab with
+earlier CPU runs on AG News \cite{agnews} (four topics) and Rotten
+Tomatoes \cite{rotten} (two sentiment labels). Both reuse the classical hyperparameters. Validation
+sets of 1,000 and 1,066 queries select the neural checkpoints. Each
+encoder starts from its own fitted LR head and trains for up to five
+epochs at \(10^{-5}\). Their hybrid TF-IDF and frozen BGE features are
+saved like those of Banking77.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Official test comparison (percent). Banking77 uses the Colab T4 run (8,488/3,076 fit/test). AG News and Rotten Tomatoes use earlier local CPU runs (2,000/7,600 and 2,000/1,066 fit/test).}
+\label{tab:cross_dataset}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Dataset} & \textbf{Family} & \textbf{Accuracy} & \textbf{Macro P} & \textbf{Macro R} & \textbf{Macro F1}\\
+\midrule
+Banking77 & Hybrid TF-IDF + NB & 89.17 & 89.56 & 89.17 & 89.14\\
+ & Hybrid TF-IDF + LR & 91.06 & 91.44 & 91.06 & 91.07\\
+ & Hybrid TF-IDF + SVM & 90.96 & 91.21 & 90.96 & 90.95\\
+ & Frozen BGE + LR & 93.43 & 93.74 & 93.43 & 93.43\\
+ & Frozen BGE + SVM & 93.34 & 93.63 & 93.33 & 93.32\\
+ & Fine-tuned BGE & 93.86 & 94.09 & 93.85 & 93.84\\
+\addlinespace
+AG News & Hybrid TF-IDF + NB & 86.87 & 86.81 & 86.87 & 86.82\\
+ & Hybrid TF-IDF + LR & 85.75 & 85.68 & 85.75 & 85.70\\
+ & Hybrid TF-IDF + SVM & 85.91 & 85.84 & 85.91 & 85.86\\
+ & Frozen BGE + LR & 87.42 & 87.39 & 87.42 & 87.41\\
+ & Frozen BGE + SVM & 88.32 & 88.27 & 88.32 & 88.29\\
+ & Fine-tuned BGE & 88.95 & 88.91 & 88.95 & 88.92\\
+\addlinespace
+Rotten Tomatoes & Hybrid TF-IDF + NB & 74.39 & 74.45 & 74.39 & 74.37\\
+ & Hybrid TF-IDF + LR & 72.42 & 72.42 & 72.42 & 72.42\\
+ & Hybrid TF-IDF + SVM & 71.29 & 71.29 & 71.29 & 71.29\\
+ & Frozen BGE + LR & 80.68 & 80.68 & 80.68 & 80.68\\
+ & Frozen BGE + SVM & 81.14 & 81.14 & 81.14 & 81.14\\
+ & Fine-tuned BGE & 83.58 & 83.60 & 83.58 & 83.58\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\linewidth]{cross_dataset.pdf}
+\caption{Highest observed test macro-F1 per method family from
+Table~\ref{tab:cross_dataset}. The maxima summarize recorded test scores.}
+\label{fig:cross-macro}
+\end{figure}
+
+Hybrid TF-IDF + NB leads the sparse models on both datasets, but scores
+86.82\% on AG News and 74.37\% on Rotten Tomatoes. News topics often have
+recognizable vocabulary. A review can praise one aspect of a film and
+criticize another. Short word patterns may miss how those judgments fit
+together. Frozen BGE + SVM gains 1.47 points on news and 6.77 on reviews,
+consistent with context helping more on this sentiment task.
+
+Fine-tuning adds 0.63 points over the best frozen head on AG News and
+2.44 points on Rotten Tomatoes. Confusions between Business and
+Science/Technology account for 386 of the 840 AG News errors. A story
+about a tech company's earnings could use words from both topics.
+The class definitions and training set sizes differ across datasets,
+so the gains within each dataset are easier to interpret than the
+raw scores across tasks. Balanced external test sets explain why
+accuracy equals macro-recall on both.
+\section{Discussion}
+
+\subsection{Where the Banking77 model fails}
+
+The model often recognizes a transfer but misses its status.
+Recall is 77.50\% on the 40 \emph{balance not updated after bank transfer}
+queries. Six were assigned to \emph{transfer timing} or \emph{pending
+transfer}. Recall for \emph{pending transfer} itself falls to 71.79\%
+on 39 queries. Table~\ref{tab:confusions} shows the leading confusions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.73\linewidth]{confusion_errors.pdf}
+\caption{Off-diagonal confusion counts for the selected Banking77 model.
+Axes use the intent IDs in \texttt{features/labels.json}.}
+\label{fig:confusions}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Six frequent off-diagonal errors of the selected Banking77 model.}
+\label{tab:confusions}
+\begin{tabular}{@{}P{.46\linewidth}P{.35\linewidth}r@{}}
+\toprule
+\textbf{True intent} & \textbf{Predicted intent} & \textbf{Count}\\
+\midrule
+pending transfer & transfer timing & 4\\
+pending transfer & transfer not received by recipient & 4\\
+card delivery estimate & card arrival & 4\\
+top up reverted & top up failed & 4\\
+balance not updated after bank transfer & pending transfer & 3\\
+top up by bank transfer charge & transfer fee charged & 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{confusion_detail.pdf}
+\caption{Named transfer and card confusions. Counts show within-group
+off-diagonal errors. Blank cells have zero such errors.}
+\label{fig:confusions-detail}
+\end{figure}
+
+“How do I locate my card?” could mean tracking a new card or finding
+a card the customer already has. The test label is \emph{card arrival},
+but the tuned model chose \emph{lost or stolen card}. It also sent three
+arrival queries to \emph{card delivery estimate} and four estimate
+queries the other way. Knowing whether the card has shipped would help
+resolve the ambiguity.
+
+On the 692 test queries flagged for negation, hybrid SVM and tuned BGE
+reached 89.45\% and 93.35\% accuracy. On the other 2,384 queries they
+reached 91.40\% and 94.00\%. The flagged queries cover 61 intents, so the
+gap could reflect both the wording and which intents appear.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Banking77 test examples with exactly one correct prediction.}
+\label{tab:contrasting_errors}
+\begin{tabular}{@{}P{.34\linewidth}P{.17\linewidth}P{.19\linewidth}P{.22\linewidth}@{}}
+\toprule
+\textbf{Query} & \textbf{Gold intent} & \textbf{Hybrid SVM} & \textbf{Fine-tuned BGE}\\
+\midrule
+What is the maximum I can transfer before I incur fees? & transfer fee charged & top up limits & transfer fee charged\\
+Can you please identify the problem with my bank card? & card not working & unable to verify identity & card not working\\
+How do I top up my card using your app? I'm new to this. & topping up by card & transfer into account & topping up by card\\
+I think there has been a purchase made that wasn't by me. & card payment not recognised & card payment wrong exchange rate & card payment not recognised\\
+I have paid money into my account but it doesn't show. & balance not updated after cheque or cash deposit & balance not updated after cheque or cash deposit & balance not updated after bank transfer\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the last row, “paid money into my account” leaves the deposit
+method open. BGE inferred a bank transfer, while the test label expects
+a cheque or cash deposit. Hybrid SVM got this one right.
+
+\subsection{Model trade-offs and probability quality}
+
+Frozen BGE gets close to the tuned model on Banking77, and its vectors
+can train several heads. It still has to encode new text. On 3,076
+queries, the local CPU run took 0.24 seconds for hybrid SVM, 35.49 for
+frozen BGE + SVM and 70.10 for fine-tuned BGE. The neural timings include
+encoding, with dynamic padding for frozen BGE and fixed padding for
+fine-tuning. They exclude model loading and disk I/O.
+
+On the Colab T4, the random and warm runs took 324.37 and 163.89
+seconds for training and validation, respectively. The tuned model's
+test forward pass took 3.39 seconds. The classical timings in the
+appendix cover only prediction from saved features.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Local CPU timing for 3,076 cleaned Banking77 test queries. One pass after warm-up, 4 threads and neural batch size 32. Time is in seconds.}
+\label{tab:cpu_latency}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Pipeline} & \textbf{Representation} & \textbf{Prediction} & \textbf{Total}\\
+\midrule
+Hybrid TF-IDF + SVM & 0.217 & 0.026 & 0.243\\
+Frozen BGE + SVM & 35.460 & 0.034 & 35.494\\
+Fine-tuned BGE & 0.368 & 69.737 & 70.105\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Compared with frozen BGE + LR, fine-tuning lowered the Brier score
+from 0.11114 to 0.09740 and ECE from 0.05735 to 0.01519 on this test set.
+
+\subsection{Limitations}
+
+We trained on one split with one seed. Bootstrapping measures how the
+scores vary across test queries for these fitted models. Earlier versions
+of the project examined the public Banking77 test set. The final run
+used validation data for all model choices, but an independent test set
+would give a stronger check.
+
+Exact duplicate filtering can miss paraphrases, and we cannot check what
+the encoder saw during pretraining. Banking77 also requires one known
+intent per query, even when a real conversation would call for
+clarification.
+
+The external runs use 2,000 fit examples per dataset. The 64-token limit
+affects 759 AG News test documents and one Rotten Tomatoes snippet.
+AG News errors are more frequent in the longer group (13.70\% versus
+10.76\%). Length, topic and truncation can all contribute to that gap.
+\section{Conclusion}
+
+Frozen BGE accounts for most of the improvement over TF-IDF on
+Banking77. Fine-tuning reaches 93.84\% macro-F1, though its lead over
+frozen BGE + LR remains uncertain. The larger gain on Rotten Tomatoes
+suggests that the return from fine-tuning depends on the task.
+Banking errors often involve the right service but an unclear transaction
+or delivery status.
+
+A follow-up would repeat training across seeds and test longer inputs
+on AG News. For banking support, it would also be worth testing when
+a follow-up question helps more than immediately assigning an intent.
+\section{Work distribution}
+\label{sec:team}
+\begin{table}[htbp]
+\centering
+\caption{Group contribution.}
+\begin{tabular}{@{}P{.22\linewidth}P{.17\linewidth}P{.39\linewidth}P{.14\linewidth}@{}}
+\toprule
+Student & Student ID & Contribution & Group share \\
+\midrule
+Nguyễn Trọng Nhân & 2452883 & Data inspection, split checks, TF-IDF feature extraction,
+classical classifier search and preprocessing ablations. & 50\% \\
+\addlinespace
+Dương Minh Nhật & 2452889 & Frozen BGE embeddings, neural fine-tuning, checkpoint
+selection, Colab execution and cross-dataset evaluation. & 50\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+Photographs of group meetings and joint working sessions are provided
+in \texttt{reports/evidence/} of the submission.
+\section{Reproducibility and deliverables}
+\label{sec:reproducibility}
+
+\textbf{GitHub}\\
+{\small\url{https://github.com/NickCT1612yuri/Machine_Learning_Assignment}}
+
+\textbf{Colab run with outputs}\\
+{\footnotesize\url{https://colab.research.google.com/drive/1loXRsv8HjkInNHEPwgwoRmZPdsOhtDHV?usp=sharing}}
+
+Select a GPU and run \texttt{Banking77\_Colab.ipynb} with \texttt{QUICK=False}.\\
+The notebook installs dependencies and downloads the data.\\
+Locally, \texttt{python -m modules <command>} runs the same stages.
+
+\paragraph{Dataset downloads.}
+The links open the file listings at the revisions used here.
+{\small
+\begin{itemize}
+\item \href{https://huggingface.co/datasets/mteb/banking77/tree/18072d2685ea682290f7b8924d94c62acc19c0b2}{\nolinkurl{https://huggingface.co/datasets/mteb/banking77}}
+\item \href{https://huggingface.co/datasets/fancyzhx/ag_news/tree/eb185aade064a813bc0b7f42de02595523103ca4}{\nolinkurl{https://huggingface.co/datasets/fancyzhx/ag_news}}
+\item \href{https://huggingface.co/datasets/cornell-movie-review-data/rotten_tomatoes/tree/aa13bc287fa6fcab6daf52f0dfb9994269ffea28}{\nolinkurl{https://huggingface.co/datasets/cornell-movie-review-data/rotten_tomatoes}}
+\end{itemize}
+}
+We use the pinned \href{https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a}{BGE-small-en-v1.5 checkpoint}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Artifacts for reproducing and inspecting the experiment.}
+\label{tab:artifacts}
+\begin{tabular}{@{}P{.29\linewidth}P{.64\linewidth}@{}}
+\toprule
+\textbf{Directory} & \textbf{Artifacts} \\
+\midrule
+\texttt{notebooks/} & Colab notebook that installs dependencies, writes and imports the source, downloads the data and runs the full pipeline \\
+\texttt{modules/} & Python source for data, features, training, evaluation and diagnostics; local command line \texttt{python -m modules} \\
+\texttt{features/} & Banking77: selected TF-IDF matrices (\texttt{.h5}), frozen BGE embeddings (\texttt{.npy}), labels and split file; \texttt{ag\_news/} and \texttt{rotten\_tomatoes/}: the same for the external corpora \\
+\texttt{reports/} & This report and the collaboration evidence \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Running the notebook also writes the fitted models to \texttt{models/},
+metrics, predictions and run metadata (device, package versions, data
+revisions) to \texttt{reports/results/}, and figures to
+\texttt{reports/figures/}.
+
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{References}
+\small
+\bibitem{brief} Faculty of Computer Science and Engineering, HCMUT. \emph{Course Assignment: Machine Learning}, Semester I, Academic Year 2026--2027.
+\bibitem{banking} I.~Casanueva, T.~Temčinas, D.~Gerz, M.~Henderson and I.~Vulić. Efficient intent detection with dual sentence encoders. In \emph{Proc.\ 2nd Workshop on NLP for Conversational AI}, 2020.
+\bibitem{tfidf} G.~Salton and C.~Buckley. Term-weighting approaches in automatic text retrieval. \emph{Information Processing \& Management}, 24(5):513--523, 1988.
+\bibitem{manning} C.~D.~Manning, P.~Raghavan and H.~Schütze. \emph{Introduction to Information Retrieval}. Cambridge University Press, 2008.
+\bibitem{liblinear} R.-E.~Fan, K.-W.~Chang, C.-J.~Hsieh, X.-R.~Wang and C.-J.~Lin. LIBLINEAR: A library for large linear classification. \emph{Journal of Machine Learning Research}, 9:1871--1874, 2008.
+\bibitem{sklearn} F.~Pedregosa et al. Scikit-learn: Machine learning in Python. \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+\bibitem{bert} J.~Devlin, M.-W.~Chang, K.~Lee and K.~Toutanova. BERT: Pre-training of deep bidirectional transformers for language understanding. In \emph{Proc.\ NAACL-HLT}, 2019.
+\bibitem{bge} S.~Xiao, Z.~Liu, P.~Zhang, N.~Muennighoff, D.~Lian and J.-Y.~Nie. C-Pack: Packed resources for general Chinese embeddings. In \emph{Proc.\ SIGIR}, 2024.
+\bibitem{adamw} I.~Loshchilov and F.~Hutter. Decoupled weight decay regularization. In \emph{Proc.\ ICLR}, 2019.
+\bibitem{guo} C.~Guo, G.~Pleiss, Y.~Sun and K.~Q.~Weinberger. On calibration of modern neural networks. In \emph{Proc.\ ICML}, 2017.
+\bibitem{efron} B.~Efron and R.~J.~Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
+\bibitem{agnews} X.~Zhang, J.~Zhao and Y.~LeCun. Character-level convolutional networks for text classification. In \emph{Advances in NeurIPS}, 2015.
+\bibitem{rotten} B.~Pang and L.~Lee. Seeing stars: Exploiting class relationships for sentiment categorization with respect to rating scales. In \emph{Proc.\ ACL}, 2005.
+\end{thebibliography}
+
+\appendix
+\renewcommand{\arraystretch}{0.96} % slightly denser appendix tables
+\section{Detailed Banking77 results}
+\label{app:results}
+
+\subsection{Validation search}
+\label{app:validation}
+
+Table~\ref{tab:lexical_grid} shows the best scores for each lexical
+preprocessing setting. The full 252-trial sweep is in
+\texttt{validation.csv}. Table~\ref{tab:frozen_grid} lists all 17
+frozen BGE trials.
+
+{\renewcommand{\arraystretch}{0.94}
+\setlength{\intextsep}{6pt}
+\begin{table}[H]
+\centering
+\small
+\caption{Best validation accuracy / macro-F1 within each lexical preprocessing setting (percent).}
+\label{tab:lexical_grid}
+\begin{tabular}{@{}lccccrrr@{}}
+\toprule
+\textbf{Features} & \textbf{Tokenizer} & \textbf{Stop words} & \textbf{Word} & \textbf{Char.} & \textbf{NB} & \textbf{LR} & \textbf{SVM}\\
+\midrule
+Word & regex & Keep & 1 & — & 84.18 / 82.47 & 87.85 / 87.49 & 88.45 / 87.82\\
+Word & regex & Keep & 1–2 & — & 84.91 / 84.06 & 88.38 / 88.00 & 88.05 / 87.69\\
+Word & regex & Drop & 1 & — & 78.84 / 77.83 & 84.05 / 83.67 & 82.04 / 80.87\\
+Word & regex & Drop & 1–2 & — & 79.91 / 78.80 & 84.18 / 83.81 & 82.44 / 81.53\\
+Word & whitespace & Keep & 1 & — & 81.51 / 81.22 & 85.18 / 85.21 & 84.51 / 84.24\\
+Word & whitespace & Keep & 1–2 & — & 81.51 / 81.04 & 84.65 / 84.40 & 85.31 / 85.28\\
+Word & whitespace & Drop & 1 & — & 77.44 / 76.32 & 80.97 / 80.88 & 80.64 / 80.20\\
+Word & whitespace & Drop & 1–2 & — & 77.64 / 76.89 & 81.11 / 81.06 & 80.37 / 80.19\\
+Hybrid & regex & Keep & 1 & 3–5 & 85.65 / 85.03 & 88.58 / 88.39 & 88.58 / 88.22\\
+Hybrid & regex & Keep & 1–2 & 3–5 & 86.38 / 85.82 & 89.19 / 88.77 & 89.99 / 89.85\\
+Hybrid & regex & Drop & 1 & 3–5 & 85.38 / 84.48 & 88.18 / 87.76 & 87.98 / 87.64\\
+Hybrid & regex & Drop & 1–2 & 3–5 & 86.18 / 85.57 & 88.32 / 88.15 & 88.38 / 88.07\\
+Hybrid & whitespace & Keep & 1 & 3–5 & 85.31 / 84.96 & 88.32 / 88.25 & 88.18 / 87.90\\
+Hybrid & whitespace & Keep & 1–2 & 3–5 & 86.18 / 85.85 & 89.05 / 89.01 & 89.19 / 89.19\\
+Hybrid & whitespace & Drop & 1 & 3–5 & 84.71 / 83.88 & 87.98 / 87.87 & 87.12 / 86.86\\
+Hybrid & whitespace & Drop & 1–2 & 3–5 & 85.85 / 85.57 & 88.58 / 88.55 & 88.65 / 88.29\\
+Character & — & — & — & 3–5 & 85.31 / 84.77 & 88.72 / 88.46 & 88.18 / 87.79\\
+Character & — & — & — & 3–6 & 84.11 / 83.48 & 88.25 / 88.08 & 87.32 / 86.98\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\centering
+\small
+\caption{All frozen BGE validation configurations. Scores are in percent.}
+\label{tab:frozen_grid}
+\begin{tabular}{@{}lcrrrrrr@{}}
+\toprule
+\textbf{Head} & \textbf{Scaled} & \textbf{C} & \textbf{Accuracy} & \textbf{Macro P} & \textbf{Macro R} & \textbf{Macro F1} & \textbf{Fit (s)}\\
+\midrule
+LR & No & 0.003 & 6.68 & 3.59 & 4.78 & 1.98 & 2.53\\
+LR & No & 0.03 & 58.21 & 61.00 & 51.77 & 48.07 & 1.62\\
+LR & No & 0.3 & 84.85 & 83.18 & 82.07 & 81.57 & 4.15\\
+LR & No & 3 & 91.26 & 91.88 & 90.94 & 91.12 & 8.61\\
+LR & No & 30 & 91.72 & 92.35 & 91.54 & 91.64 & 10.28\\
+LR & Yes & 0.0003 & 85.05 & 84.38 & 82.71 & 82.45 & 5.54\\
+LR & Yes & 0.003 & 91.12 & 91.85 & 90.94 & 91.09 & 6.76\\
+LR & Yes & 0.03 & 91.59 & 92.26 & 91.45 & 91.57 & 10.60\\
+LR & Yes & 0.3 & 91.52 & 92.12 & 91.57 & 91.63 & 8.70\\
+SVM & No & 0.003 & 79.64 & 77.75 & 75.81 & 74.45 & 16.18\\
+SVM & No & 0.03 & 86.25 & 86.74 & 84.75 & 84.75 & 12.90\\
+SVM & No & 0.3 & 90.72 & 91.51 & 90.51 & 90.64 & 12.53\\
+SVM & No & 3 & 92.06 & 92.57 & 91.80 & 91.87 & 13.64\\
+SVM & No & 30 & 91.12 & 91.64 & 91.26 & 91.23 & 16.79\\
+SVM & Yes & 0.0003 & 85.51 & 86.08 & 84.14 & 84.08 & 76.92\\
+SVM & Yes & 0.003 & 89.25 & 90.17 & 88.57 & 88.82 & 51.84\\
+SVM & Yes & 0.03 & 90.45 & 91.19 & 90.36 & 90.45 & 41.51\\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+Unscaled SVM peaks at \(C=3\). Raising \(C\) to 30 drops validation
+accuracy by 0.94 points. Unscaled LR, scaled SVM, character LR and the
+two hybrid linear heads peak at the largest \(C\) tested, so a wider grid could
+change their ranking. Scaling changes how much each dimension
+contributes to an already unit-normalized vector. In this grid, scaled
+SVM takes longer to fit and peaks below the unscaled head.
+
+\subsection{Neural training and saved representations}
+\label{app:training}
+
+The timings in Table~\ref{tab:epochs} are from the Colab T4.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Banking77 neural training history. Validation scores are in percent. Elapsed time is cumulative within each run.}
+\label{tab:epochs}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Head} & \textbf{Epoch} & \textbf{Fit loss} & \textbf{Accuracy} & \textbf{Macro P} & \textbf{Macro R} & \textbf{Macro F1} & \textbf{Min.}\\
+\midrule
+Random & 1 & 3.99143 & 60.81 & 68.75 & 58.46 & 56.42 & 0.55\\
+Random & 2 & 2.23327 & 81.64 & 82.59 & 79.14 & 78.88 & 1.11\\
+Random & 3 & 1.21902 & 85.45 & 84.98 & 83.37 & 83.22 & 1.64\\
+Random & 4 & 0.76310 & 88.32 & 89.96 & 87.07 & 87.25 & 2.19\\
+Random & 5 & 0.53319 & 89.52 & 90.68 & 89.02 & 89.36 & 2.72\\
+Random & 6 & 0.40338 & 89.99 & 90.90 & 89.76 & 89.90 & 3.26\\
+Random & 7 & 0.32531 & 89.85 & 90.73 & 89.58 & 89.76 & 3.80\\
+Random & 8 & 0.27693 & 90.52 & 91.30 & 90.22 & 90.36 & 4.34\\
+Random & 9 & 0.24834 & 90.25 & 91.11 & 89.91 & 90.12 & 4.87\\
+Random & 10 & 0.22814 & 90.32 & 91.12 & 89.96 & 90.15 & 5.41\\
+Warm LR & 1 & 0.18738 & 91.79 & 92.70 & 91.75 & 91.85 & 0.58\\
+Warm LR & 2 & 0.13225 & 92.26 & 92.85 & 92.12 & 92.18 & 1.12\\
+Warm LR & 3 & 0.09896 & 92.19 & 92.83 & 92.00 & 92.11 & 1.65\\
+Warm LR & 4 & 0.09029 & 92.39 & 92.89 & 92.15 & 92.27 & 2.19\\
+Warm LR & 5 & 0.08477 & 92.46 & 92.97 & 92.25 & 92.34 & 2.73\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering
+\small
+\caption{Dimensions and sizes of the saved Banking77 feature matrices.}
+\label{tab:feature_files}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Feature file} & \textbf{Columns} & \textbf{MiB}\\
+\midrule
+\texttt{tfidf\_char\_3-5.h5} & 12,733 & 5.51\\
+\texttt{tfidf\_word\_char\_regex\_keep\_1-2\_3-5.h5} & 21,895 & 6.95\\
+\texttt{tfidf\_word\_regex\_keep\_1-1.h5} & 1,386 & 0.82\\
+\texttt{tfidf\_word\_regex\_keep\_1-2.h5} & 9,162 & 1.47\\
+\texttt{bge\_fit.npy} & 384 & 12.43\\
+\texttt{bge\_val.npy} & 384 & 2.19\\
+\texttt{bge\_test.npy} & 384 & 4.51\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+File sizes include metadata and sparse indices where applicable.
+
+\subsection{Test uncertainty, calibration and timing}
+\label{app:diagnostics}
+
+Table~\ref{tab:test_diagnostics} shows the intervals plotted in
+Figure~\ref{fig:banking-comparison}. SVM has no Brier or ECE entry
+because it returns decision scores rather than probabilities.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Banking77 test macro-F1 intervals, probability metrics and prediction time.}
+\label{tab:test_diagnostics}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Family} & \textbf{Macro F1 (\%)} & \textbf{95\% interval (\%)} & \textbf{Brier} & \textbf{ECE} & \textbf{Time (ms)}\\
+\midrule
+Word TF-IDF + NB & 85.65 & [84.31, 86.79] & 0.20971 & 0.04364 & 6.66\\
+Word TF-IDF + LR & 89.18 & [87.93, 90.14] & 0.19143 & 0.13249 & 6.15\\
+Word TF-IDF + SVM & 89.09 & [87.88, 90.12] & — & — & 2.18\\
+Hybrid TF-IDF + NB & 89.14 & [87.94, 90.15] & 0.17481 & 0.06326 & 23.18\\
+Hybrid TF-IDF + LR & 91.07 & [89.92, 91.98] & 0.13432 & 0.02754 & 23.25\\
+Hybrid TF-IDF + SVM & 90.95 & [89.85, 91.84] & — & — & 18.35\\
+Character TF-IDF + NB & 86.36 & [85.00, 87.44] & 0.19996 & 0.05760 & 16.74\\
+Character TF-IDF + LR & 90.21 & [89.12, 91.22] & 0.15177 & 0.02950 & 16.44\\
+Character TF-IDF + SVM & 90.21 & [89.13, 91.18] & — & — & 13.35\\
+Frozen BGE + LR & 93.43 & [92.47, 94.25] & 0.11114 & 0.05735 & 10.42\\
+Frozen BGE + SVM & 93.32 & [92.36, 94.18] & — & — & 7.12\\
+Fine-tuned BGE & 93.84 & [92.89, 94.58] & 0.09740 & 0.01519 & 3,393.46\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Times cover all 3,076 test queries. Classical times measure
+prediction from saved features. The tuned model's time includes its
+encoder forward pass.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Paired Banking77 test macro-F1 gains for fine-tuned BGE in percentage points.}
+\label{tab:paired_full}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Compared with} & \textbf{Mean gain} & \textbf{95\% paired interval}\\
+\midrule
+Word TF-IDF + NB & +8.26 & [+7.03, +9.48]\\
+Word TF-IDF + LR & +4.70 & [+3.72, +5.68]\\
+Word TF-IDF + SVM & +4.78 & [+3.86, +5.75]\\
+Hybrid TF-IDF + NB & +4.72 & [+3.70, +5.69]\\
+Hybrid TF-IDF + LR & +2.79 & [+1.95, +3.66]\\
+Hybrid TF-IDF + SVM & +2.92 & [+2.07, +3.78]\\
+Character TF-IDF + NB & +7.54 & [+6.42, +8.66]\\
+Character TF-IDF + LR & +3.65 & [+2.75, +4.53]\\
+Character TF-IDF + SVM & +3.64 & [+2.77, +4.57]\\
+Frozen BGE + LR & +0.42 & [-0.03, +0.84]\\
+Frozen BGE + SVM & +0.52 & [+0.03, +1.01]\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Test scores for all 77 intents}
+\label{app:intents}
+
+Table~\ref{tab:intents} follows the dataset's label order. Support is the number
+of test queries with that gold intent.
+
+{\small
+\begin{longtable}{@{}P{.54\linewidth}rrrr@{}}
+\caption{Banking77 fine-tuned BGE test performance by intent. Scores are in percent.}\label{tab:intents}\\
+\toprule
+\textbf{Intent} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Support}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Intent} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Support}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+activate my card & 100.00 & 97.50 & 98.73 & 40\\
+age limit & 100.00 & 100.00 & 100.00 & 40\\
+apple pay or google pay & 100.00 & 100.00 & 100.00 & 40\\
+atm support & 100.00 & 100.00 & 100.00 & 39\\
+automatic top up & 97.50 & 97.50 & 97.50 & 40\\
+balance not updated after bank transfer & 81.58 & 77.50 & 79.49 & 40\\
+balance not updated after cheque or cash deposit & 100.00 & 85.00 & 91.89 & 40\\
+beneficiary not allowed & 87.80 & 90.00 & 88.89 & 40\\
+cancel transfer & 100.00 & 97.50 & 98.73 & 40\\
+card about to expire & 100.00 & 95.00 & 97.44 & 40\\
+card acceptance & 95.00 & 95.00 & 95.00 & 40\\
+card arrival & 87.80 & 90.00 & 88.89 & 40\\
+card delivery estimate & 92.31 & 90.00 & 91.14 & 40\\
+card linking & 100.00 & 97.50 & 98.73 & 40\\
+card not working & 90.70 & 97.50 & 93.98 & 40\\
+card payment fee charged & 87.80 & 90.00 & 88.89 & 40\\
+card payment not recognised & 88.37 & 95.00 & 91.57 & 40\\
+card payment wrong exchange rate & 97.30 & 90.00 & 93.51 & 40\\
+card swallowed & 100.00 & 92.50 & 96.10 & 40\\
+cash withdrawal charge & 97.44 & 95.00 & 96.20 & 40\\
+cash withdrawal not recognised & 90.70 & 97.50 & 93.98 & 40\\
+change pin & 97.56 & 100.00 & 98.77 & 40\\
+compromised card & 92.31 & 90.00 & 91.14 & 40\\
+contactless not working & 100.00 & 92.50 & 96.10 & 40\\
+country support & 88.89 & 100.00 & 94.12 & 40\\
+declined card payment & 90.24 & 92.50 & 91.36 & 40\\
+declined cash withdrawal & 83.33 & 100.00 & 90.91 & 40\\
+declined transfer & 94.12 & 80.00 & 86.49 & 40\\
+direct debit payment not recognised & 97.14 & 85.00 & 90.67 & 40\\
+disposable card limits & 92.31 & 90.00 & 91.14 & 40\\
+edit personal details & 100.00 & 100.00 & 100.00 & 40\\
+exchange charge & 97.37 & 92.50 & 94.87 & 40\\
+exchange rate & 90.91 & 100.00 & 95.24 & 40\\
+exchange via app & 88.10 & 94.87 & 91.36 & 39\\
+extra charge on statement & 94.87 & 92.50 & 93.67 & 40\\
+failed transfer & 88.10 & 92.50 & 90.24 & 40\\
+fiat currency support & 97.06 & 82.50 & 89.19 & 40\\
+get disposable virtual card & 94.74 & 90.00 & 92.31 & 40\\
+get physical card & 97.56 & 100.00 & 98.77 & 40\\
+getting spare card & 90.91 & 100.00 & 95.24 & 40\\
+getting virtual card & 88.64 & 97.50 & 92.86 & 40\\
+lost or stolen card & 84.78 & 97.50 & 90.70 & 40\\
+lost or stolen phone & 97.50 & 97.50 & 97.50 & 40\\
+order physical card & 88.10 & 92.50 & 90.24 & 40\\
+passcode forgotten & 100.00 & 100.00 & 100.00 & 40\\
+pending card payment & 92.68 & 95.00 & 93.83 & 40\\
+pending cash withdrawal & 100.00 & 95.00 & 97.44 & 40\\
+pending top up & 97.44 & 95.00 & 96.20 & 40\\
+pending transfer & 87.50 & 71.79 & 78.87 & 39\\
+pin blocked & 97.30 & 90.00 & 93.51 & 40\\
+receiving money & 100.00 & 95.00 & 97.44 & 40\\
+Refund not showing up & 100.00 & 97.50 & 98.73 & 40\\
+request refund & 100.00 & 95.00 & 97.44 & 40\\
+reverted card payment? & 88.10 & 92.50 & 90.24 & 40\\
+supported cards and currencies & 88.37 & 95.00 & 91.57 & 40\\
+terminate account & 95.24 & 100.00 & 97.56 & 40\\
+top up by bank transfer charge & 97.30 & 90.00 & 93.51 & 40\\
+top up by card charge & 97.56 & 100.00 & 98.77 & 40\\
+top up by cash or cheque & 95.00 & 95.00 & 95.00 & 40\\
+top up failed & 90.70 & 97.50 & 93.98 & 40\\
+top up limits & 100.00 & 100.00 & 100.00 & 40\\
+top up reverted & 91.89 & 85.00 & 88.31 & 40\\
+topping up by card & 87.80 & 90.00 & 88.89 & 40\\
+transaction charged twice & 93.02 & 100.00 & 96.39 & 40\\
+transfer fee charged & 88.37 & 95.00 & 91.57 & 40\\
+transfer into account & 92.68 & 95.00 & 93.83 & 40\\
+transfer not received by recipient & 83.33 & 89.74 & 86.42 & 39\\
+transfer timing & 82.61 & 95.00 & 88.37 & 40\\
+unable to verify identity & 100.00 & 87.50 & 93.33 & 40\\
+verify my identity & 88.37 & 95.00 & 91.57 & 40\\
+verify source of funds & 100.00 & 100.00 & 100.00 & 40\\
+verify top up & 100.00 & 100.00 & 100.00 & 40\\
+virtual card not working & 100.00 & 90.00 & 94.74 & 40\\
+visa or mastercard & 100.00 & 90.00 & 94.74 & 40\\
+why verify identity & 90.70 & 97.50 & 93.98 & 40\\
+wrong amount of cash received & 97.30 & 90.00 & 93.51 & 40\\
+wrong exchange rate for cash withdrawal & 92.50 & 92.50 & 92.50 & 40\\
+\end{longtable}}
+\end{document}

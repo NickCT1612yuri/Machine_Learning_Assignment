@@ -8,7 +8,7 @@ import numpy as np
 from modules.experiment import vectorizer, selection_key
 from modules.features import save_sparse, load_sparse
 from modules.data import Corpus
-from verify_submission import verify_sources
+from modules.verify import verify_sources
 
 
 class FinalPipelineTests(unittest.TestCase):

@@ -18,7 +18,7 @@ from sklearn.pipeline import FeatureUnion
 from .config import BGE_MODEL, BGE_REVISION, CLASSIFIER_GRID, DATASET_REVISION
 from .data import SPLITS, load_corpus, run_eda
 from .evaluation import bootstrap_f1, scores, top_confusions
-from .features import encode_bge, load_dense, load_sparse, make_vectorizer, save_dense, save_sparse
+from .features import encode_bge, feature_file, load_dense, load_sparse, make_vectorizer, save_dense, save_sparse
 from .models import make_classifier, predict_proba
 
 
@@ -51,6 +51,20 @@ def representation_grid(tokenizers=('regex', 'whitespace'), stops=(False, True))
                    max_ngram=1, char_max=char_max)
 
 
+def save_split_files(corpus, folder):
+    """Labels (y_*.npy, labels.json) and the text of every row (splits.csv) next to the feature files."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    records = []
+    for split in SPLITS:
+        np.save(folder / f'y_{split}.npy', corpus.y[split])
+        for i, (text, label) in enumerate(zip(corpus.text[split], corpus.y[split])):
+            records.append(dict(split=split, row=i, text=text, label=int(label),
+                                text_sha256=hashlib.sha256(text.encode()).hexdigest()))
+    pd.DataFrame(records).to_csv(folder / 'splits.csv', index=False)
+    write_json(folder / 'labels.json', corpus.labels)
+
+
 def prepare(output, quick=False):
     output = Path(output)
     for folder in ('features', 'models', 'reports/results', 'reports/figures'):
@@ -58,14 +72,7 @@ def prepare(output, quick=False):
     corpus = load_corpus('banking77', quick)
     stats = run_eda(corpus, output / 'reports/figures')
     write_json(output / 'reports/results/eda.json', stats)
-    records = []
-    for split in SPLITS:
-        np.save(output / 'features' / f'y_{split}.npy', corpus.y[split])
-        for i, (text, label) in enumerate(zip(corpus.text[split], corpus.y[split])):
-            records.append(dict(split=split, row=i, text=text, label=int(label),
-                                text_sha256=hashlib.sha256(text.encode()).hexdigest()))
-    pd.DataFrame(records).to_csv(output / 'features/splits.csv', index=False)
-    write_json(output / 'features/labels.json', corpus.labels)
+    save_split_files(corpus, output / 'features')
     return corpus
 
 
@@ -98,14 +105,19 @@ def baseline_search(corpus, output, padding='dynamic', batch_size=64,
                     winners[name] = row
         print('searched', config, fit.shape, flush=True)
         pd.DataFrame(rows).to_csv(output / 'reports/results/validation.csv', index=False)
+    written = set()
     for name, selected in winners.items():
         vec = vectorizer(selected)
-        matrices = {'fit': vec.fit_transform(corpus.text['fit'])}
-        matrices.update({s: vec.transform(corpus.text[s]) for s in ('val', 'test')})
-        save_sparse(output / 'features' / f'{name}.h5', matrices, corpus.y)
-        matrices = load_sparse(output / 'features' / f'{name}.h5')
+        path = output / 'features' / feature_file(selected)
+        if path not in written:  # families with the same selected features share one feature and vectorizer file
+            matrices = {'fit': vec.fit_transform(corpus.text['fit'])}
+            matrices.update({s: vec.transform(corpus.text[s]) for s in ('val', 'test')})
+            save_sparse(path, matrices, corpus.y)
+            joblib.dump(vec, output / 'models' / path.with_suffix('.joblib').name, compress=3)
+            written.add(path)
+        matrices = load_sparse(path)
         model = make_classifier(selected['classifier'], selected['param']).fit(matrices['fit'], corpus.y['fit'])
-        joblib.dump(dict(vectorizer=vec, model=model), output / 'models' / f'{name}.joblib')
+        joblib.dump(model, output / 'models' / f'{name}.joblib', compress=3)
     if use_bge:
         print('Encoding frozen BGE', flush=True)
         started = time.perf_counter()
@@ -147,7 +159,7 @@ def search_bge(corpus, output, embeddings, extraction_seconds=float('nan')):
             print('BGE head',clf,'scale',scale,'C',param,'val Accuracy',row['accuracy'],'seconds',fit_seconds,flush=True)
             if name not in winners or selection_key(row)>selection_key(winners[name]):
                 winners[name]=row
-                joblib.dump(model,output/'models'/f'{name}.joblib')
+                joblib.dump(model,output/'models'/f'{name}.joblib',compress=3)
     return rows,winners
 
 
@@ -157,12 +169,11 @@ def evaluate(corpus, output, neural_directory=None):
     pred, prob, times = {}, {}, {}
     dense = load_dense(output / 'features') if any(n.startswith('bge_') for n in selected) else None
     for name in selected:
-        stored = joblib.load(output / 'models' / f'{name}.joblib')
+        model = joblib.load(output / 'models' / f'{name}.joblib')
         if name.startswith('bge_'):
-            model, x = stored, dense['test']
+            x = dense['test']
         else:
-            model = stored['model']
-            x = load_sparse(output / 'features' / f'{name}.h5')['test']
+            x = load_sparse(output / 'features' / feature_file(selected[name]))['test']
         started = time.perf_counter()
         pred[name] = model.predict(x)
         times[name] = time.perf_counter() - started
@@ -178,7 +189,7 @@ def evaluate(corpus, output, neural_directory=None):
         selected['finetuned_bge'] = dict(accuracy=neural['validation_accuracy'], f1_macro=neural['validation_f1'])
     report = output / 'reports/results'
     draws = bootstrap_f1(corpus.y['test'], pred)
-    rows = []
+    rows, per_intent, probabilities = [], [], {}
     for name, p in pred.items():
         rows.append(dict(family=name, validation_accuracy=selected[name]['accuracy'],
                          validation_f1=selected[name]['f1_macro'],
@@ -188,14 +199,15 @@ def evaluate(corpus, output, neural_directory=None):
                          timing_scope='encoder_and_head_forward' if name=='finetuned_bge' else 'classifier_on_saved_features'))
         cr = classification_report(corpus.y['test'], p, labels=np.arange(len(corpus.labels)),
                                    target_names=corpus.labels, output_dict=True, zero_division=0)
-        pd.DataFrame(cr).T.to_csv(report / f'{name}_classes.csv')
-        np.save(report / f'{name}_pred.npy', p)
+        per_intent.append(pd.DataFrame(cr).T.rename_axis('intent').reset_index())
+        per_intent[-1].insert(0, 'family', name)
         if prob[name] is not None:
-            np.save(report / f'{name}_proba.npy', prob[name])
+            probabilities[name] = prob[name]
+    pd.concat(per_intent).to_csv(report / 'per_intent.csv', index=False)
+    np.savez_compressed(report / 'probabilities.npz', **probabilities)
     result = pd.DataFrame(rows)
     result.to_csv(report / 'test_results.csv', index=False)
     winner = max(selected, key=lambda n: selection_key(selected[n]))
-    write_json(report / 'deployment_selection.json', dict(family=winner, basis='validation Accuracy then Macro-F1'))
     pd.DataFrame([dict(reference=winner, other=n, delta_mean=float((draws[winner]-draws[n]).mean()),
                        ci_low=float(np.percentile(draws[winner]-draws[n],2.5)),
                        ci_high=float(np.percentile(draws[winner]-draws[n],97.5))) for n in pred if n!=winner]).to_csv(report/'paired.csv',index=False)
@@ -203,11 +215,6 @@ def evaluate(corpus, output, neural_directory=None):
                       **{n:[corpus.labels[i] for i in p] for n,p in pred.items()})).to_csv(report/'predictions.csv',index=False)
     ref = pred[winner]
     top_confusions(corpus.y['test'], ref, corpus.labels, k=20).to_csv(report/'top_confusions.csv',index=False)
-    errors = pd.DataFrame(dict(text=corpus.text['test'], true=corpus.y['test'], predicted=ref))
-    errors = errors[errors.true != errors.predicted].copy()
-    errors['true'] = errors.true.map(dict(enumerate(corpus.labels)))
-    errors['predicted'] = errors.predicted.map(dict(enumerate(corpus.labels)))
-    errors.to_csv(report/'error_examples.csv',index=False)
     fig, ax = plt.subplots(figsize=(9,8))
     cm = confusion_matrix(corpus.y['test'],ref,labels=np.arange(len(corpus.labels)))
     im = ax.imshow(cm, cmap='Greys')

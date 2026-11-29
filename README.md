@@ -2,7 +2,7 @@
 
 HCMUT, Faculty of Computer Science and Engineering. Semester I, academic year 2026–2027.
 
-Course CO3117. Instructor Trương Vĩnh Lân. Course and group metadata are maintained in `TEAM.json`.
+Course CO3117. Instructor Trương Vĩnh Lân.
 
 - Nguyễn Trọng Nhân (2452883), nhan.nguyen2452883@hcmut.edu.vn, 50% — data inspection, TF-IDF features, classical classifier search and ablations.
 - Dương Minh Nhật (2452889), nhat.duongminhnickct@hcmut.edu.vn, 50% — BGE embeddings, fine-tuning, Colab execution and cross-dataset evaluation.
@@ -11,7 +11,7 @@ Course CO3117. Instructor Trương Vĩnh Lân. Course and group metadata are mai
 
 Classify customer queries into 77 banking intents. Compare word TF-IDF, character TF-IDF and their concatenation with Multinomial NB, Logistic Regression and Linear SVM. Compare frozen BGE-small sentence embeddings with Logistic Regression and Linear SVM. Fine-tune the BGE encoder and a 77-way head jointly for the deep-learning extension.
 
-The fixed fit/validation/test split is shared by all models. Vocabularies and scalers are fitted on fit data. Validation Accuracy selects configurations, with macro-F1 as tie-breaker. Neural checkpoints are selected before held-out test evaluation. Exact text overlaps are removed from development against validation/test. Source revisions, split hashes, feature checksums, predictions and settings are stored with results.
+The fixed fit/validation/test split is shared by all models. Vocabularies and scalers are fitted on fit data. Validation Accuracy selects configurations, with macro-F1 as tie-breaker. Neural checkpoints are selected before held-out test evaluation. Exact text overlaps are removed from development against validation/test. Source revisions, split hashes, predictions and settings are stored with results.
 
 Public data and model
 
@@ -23,34 +23,30 @@ Public data and model
 
 ## Google Colab
 
-The Banking77 figures, tables, features and models in this branch are from
-the complete hosted Colab run on a Tesla T4. The execution context is in
-`reports/execution_context.json`. The original verifier output, test log
-and source manifest are in `reports/provenance/`.
+The Banking77 figures, tables, features and results in this repository are from
+a complete hosted Colab run on a Tesla T4; the [shared Colab with outputs](https://colab.research.google.com/drive/1loXRsv8HjkInNHEPwgwoRmZPdsOhtDHV?usp=sharing) contains that run.
 
-Open the [shared Colab with outputs](https://colab.research.google.com/drive/1loXRsv8HjkInNHEPwgwoRmZPdsOhtDHV?usp=sharing) or view the [archived run](notebooks/Banking77_Colab_Run.ipynb).
-Open the [runnable notebook in Colab](https://colab.research.google.com/github/NickCT1612yuri/Machine_Learning_Assignment/blob/main/notebooks/Banking77_Colab.ipynb) or upload `notebooks/Banking77_Colab.ipynb`. Choose a fresh GPU runtime and **Runtime → Run all**. The notebook restores its embedded code, installs dependencies and downloads public data and model weights. Set `RUN_EXTERNAL=True` to also repeat the AG News and Rotten Tomatoes comparison.
+Open the [runnable notebook in Colab](https://colab.research.google.com/github/NickCT1612yuri/Machine_Learning_Assignment/blob/main/notebooks/Banking77_Colab.ipynb) or upload `notebooks/Banking77_Colab.ipynb`. Choose a fresh GPU runtime and **Runtime → Run all**. The notebook restores its embedded code, installs dependencies and downloads public data and model weights. Set `RUN_EXTERNAL=True` to also repeat the AG News and Rotten Tomatoes comparison and save their features.
 
-The [PDF report](reports/report/main.pdf) uses the supplied HCMUT format. Run `python build_report.py` from the project root to build it from the editable source. The [report README](reports/report/README.md) lists the font and LaTeX dependencies. The Colab notebook runs and verifies the Banking77 benchmark.
+The [PDF report](reports/main.pdf) uses the supplied HCMUT format. Its complete source is the single file `reports/main.tex`; build it with `xelatex main.tex` (twice) in `reports/`. The Colab notebook runs and verifies the Banking77 benchmark.
 
 Default `QUICK=False` runs the full experiment. For an initial check, set `QUICK=True`; it reduces data and epochs and writes to `.smoke/`. `FAMILIES`, `REPRESENTATIONS`, `TOKENIZERS`, `STOP_WORD_OPTIONS`, `CLASSIFIERS`, `PADDING`, `BATCH_SIZE`, `LR_CANDIDATES` and `NEURAL_EPOCHS` are configured in one cell. Full reproduction uses the default values. Runtime depends on CPU/GPU allocation.
 
-Download the required files individually from the Colab Files sidebar before the session ends. Extracted features are in `features/`, report and tables are in `reports/`, and reusable models are in `models/`.
+Colab files are temporary: the last cell packs `features/` into `features.zip`; download it and any other output from the Files panel before the session ends. A run writes features to `features/`, fitted models to `models/` (not stored in the repository), and metrics, predictions and figures to `reports/`.
 
 ## Local execution
 
 ```powershell
-python -m pip install -r requirements-lock.txt
+python -m pip install -r requirements.txt
 python -m unittest -v
-python main.py --stage search
-python train_neural.py --lr 2e-5 --epochs 10
-python finalize.py
-python notebooks/build_notebook.py
-python verify_submission.py
-python predict.py "My bank transfer is still pending"
+python -m modules search                       # EDA, TF-IDF and frozen-BGE search
+python -m modules finetune --lr 2e-5 --epochs 10  # random-head fine-tuning candidate
+python -m modules finalize                     # warm-start candidate, selection, test evaluation
+python -m modules verify                       # recompute every metric from saved predictions
+python notebooks/build_notebook.py              # re-embed modules/ in the notebook
 ```
 
-`finalize.py` trains the additional warm-start candidate before selecting the neural checkpoint and evaluating test. The head starts from the fit-trained frozen-BGE logistic regression. The encoder and head are then updated jointly. In the archived Colab run, the random and warm candidates completed 10 and 5 epochs, respectively.
+`finalize` trains the additional warm-start candidate before selecting the neural checkpoint and evaluating test. The head starts from the fit-trained frozen-BGE logistic regression. The encoder and head are then updated jointly. In the reported Colab run, the random and warm candidates completed 10 and 5 epochs, respectively.
 
 For cached offline execution, set `HF_HOME` to your Hugging Face cache directory and `HF_HUB_OFFLINE=1`. A fresh machine needs internet for public downloads. CPU execution is supported; Transformer fine-tuning is substantially faster on GPU.
 
@@ -59,21 +55,18 @@ For cached offline execution, set `HF_HOME` to your Hugging Face cache directory
 | Location | Contents |
 | --- | --- |
 | `notebooks/Banking77_Colab.ipynb` | Self-contained Colab frontend |
-| `modules/` | Data, features, model training, evaluation and diagnostics |
-| `features/` | Selected sparse `.h5`, frozen BGE `.npy`, labels, split manifest and checksums |
-| `models/` | Fitted vectorizers/classifiers and neural checkpoints |
-| `reports/report/main.tex` | Compact editable XeLaTeX source; sections and figures in the same folder |
+| `modules/` | Data, features, training, evaluation, diagnostics, cross-dataset study, verification; command line `python -m modules` |
+| `features/` | Banking77: selected sparse `.h5`, frozen BGE `.npy`, labels and split file; `ag_news/`, `rotten_tomatoes/`: the same for the external corpora |
+| `reports/main.tex`, `reports/main.pdf` | Complete report source (single file) and the compiled report |
+| `reports/figures/` | Figures used by the report and written by the pipeline |
 | `reports/results/` | Validation grids, selections, test predictions, metrics, ablations and error analysis |
-| `reports/verification.json` | Technical verification and unconfirmed submission items |
-| `TEAM.json` | Course, member and submission declarations |
+| `tests/` | Unit tests |
 
-Extracted features, predictions and fitted classifiers are included with this branch. Large neural checkpoints use Git LFS; run `git lfs pull` after cloning to obtain them once the branch is published. The brief requests a ZIP with `notebooks/`, `modules/`, `reports/` and `features/` at submission time; the working project remains directly accessible as ordinary files.
+Extracted features, predictions and metrics are included; fitted models are regenerated by running the notebook. The brief requests a ZIP with `notebooks/`, `modules/`, `reports/` and `features/` at submission time; the working project remains directly accessible as ordinary files.
 
 ## Reproducibility and completion
 
-Rebuild the notebook after source changes. Generate the report from completed experiment records, then run `verify_submission.py`. The test set was inspected in earlier project iterations, and the report documents this history. Single-seed results and bootstrap intervals do not quantify training-seed variation.
-
-The verification file distinguishes completed technical checks from administrative fields that still need confirmation.
+Rebuild the notebook after source changes. Then run `python -m modules verify`. The test set was inspected in earlier project iterations, and the report documents this history. Single-seed results and bootstrap intervals do not quantify training-seed variation.
 
 ## Cross-dataset comparison
 
@@ -83,9 +76,9 @@ rows, its official test split, and a separately fitted vocabulary and model
 head. Per-dataset run metadata identifies the settings and held-out splits.
 
 ```powershell
-python run_cross_dataset.py --include-bge --epochs 5
+python -m modules cross-dataset --include-bge --epochs 5
 ```
 
 This command writes all three families under `reports/results/cross_dataset_full/`. Use `--output <path>` to preserve the archived measurements when running a new comparison.
 
-Run `python measure_report.py` to regenerate the supplementary dataset profiles and CPU inference timings. Pass `--cache-root <path>` to use the prepared Hugging Face cache.
+Run `python -m modules measure` to regenerate the supplementary dataset profiles and CPU inference timings. Pass `--cache-root <path>` to use the prepared Hugging Face cache.

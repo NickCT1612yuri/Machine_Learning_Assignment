@@ -11,26 +11,31 @@ def cell(kind,text):
 
 sources={p.relative_to(ROOT).as_posix():p.read_text(encoding='utf-8') for p in sorted((ROOT/'modules').glob('*.py'))}
 sources.update({p.relative_to(ROOT).as_posix():p.read_text(encoding='utf-8') for p in sorted((ROOT/'tests').glob('*.py'))})
-for name in ('main.py','train_neural.py','finalize.py','run_cross_dataset.py','verify_submission.py','TEAM.json','requirements.txt'):
+for name in ('requirements.txt',):
     if (ROOT/name).exists():sources[name]=(ROOT/name).read_text(encoding='utf-8')
 cells=[cell('markdown','''
-# Banking77 intent classification
-HCMUT · Machine Learning · Semester I, 2026–2027
+# Banking77 intent classification — Machine Learning Assignment, Task 2
+HCMUT · Machine Learning (CO3117) · Semester I, 2026–2027 · Nguyễn Trọng Nhân (2452883), Dương Minh Nhật (2452889)
 
-Compare word/character TF-IDF + NB/Logistic Regression/Linear SVM, frozen BGE-small embeddings + linear classifiers,
-and supervised fine-tuning of BGE-small. Accuracy selects configurations on validation; macro-F1 breaks ties.
-Use **Runtime → Change runtime type → GPU**, then **Runtime → Run all**.
+**Runtime → Change runtime type → GPU**, then **Runtime → Run all.** The notebook needs no Google Drive. It:
 
-Public data: https://huggingface.co/datasets/mteb/banking77
-Pretrained model: https://huggingface.co/BAAI/bge-small-en-v1.5
-Source: https://github.com/NickCT1612yuri/Machine_Learning_Assignment
+1. installs the dependencies;
+2. writes the project source (`modules/`) and imports it;
+3. downloads Banking77 and the pinned BGE-small model from public Hugging Face links;
+4. runs EDA, extracts TF-IDF (`features/*.h5`) and frozen BGE features (`features/bge_*.npy`), and selects
+   NB / Logistic Regression / Linear SVM on validation using the saved feature files;
+5. fine-tunes BGE-small end to end (deep-learning pipeline) and selects the checkpoint on validation;
+6. evaluates every selected model once on the official test split and checks the results;
+7. packs `features/` into `features.zip`.
 
-Shared executed notebook: https://colab.research.google.com/drive/1loXRsv8HjkInNHEPwgwoRmZPdsOhtDHV?usp=sharing
-AG News: https://huggingface.co/datasets/fancyzhx/ag_news
-Rotten Tomatoes: https://huggingface.co/datasets/cornell-movie-review-data/rotten_tomatoes
+`RUN_EXTERNAL = True` also repeats the comparison on AG News and Rotten Tomatoes and saves their features
+to `features/ag_news/` and `features/rotten_tomatoes/`.
 
-Fixed fit/validation/test splits and pinned source revisions are embedded in the modules.
-Full training can take a substantial time on CPU. A GPU is recommended.
+Source code and report: https://github.com/NickCT1612yuri/Machine_Learning_Assignment
+Executed run with outputs: https://colab.research.google.com/drive/1loXRsv8HjkInNHEPwgwoRmZPdsOhtDHV?usp=sharing
+Data: https://huggingface.co/datasets/mteb/banking77 ·
+https://huggingface.co/datasets/fancyzhx/ag_news · https://huggingface.co/datasets/cornell-movie-review-data/rotten_tomatoes
+Model: https://huggingface.co/BAAI/bge-small-en-v1.5
 '''),cell('markdown','## 1. Install the execution dependencies'),cell('code','''
 import subprocess, sys
 INSTALL = True  # installation is performed in a fresh Colab runtime
@@ -67,7 +72,6 @@ LR_CANDIDATES = [2e-5]
 NEURAL_EPOCHS = 2 if QUICK else 10
 WARM_EPOCHS = 5
 RUN_EXTERNAL = False  # opt in to AG News and Rotten Tomatoes after the main benchmark
-TEAM_OVERRIDES = {}  # confirmed values to merge into TEAM.json before verification
 '''),cell('markdown','## 4. EDA and classical model selection'),cell('code','''
 import os, torch
 torch.set_num_threads(min(4,os.cpu_count() or 1))
@@ -77,7 +81,6 @@ if not FAMILIES or not set(FAMILIES) <= {'tfidf','bge','finetune'}:
 if 'tfidf' in FAMILIES and (not REPRESENTATIONS or not CLASSIFIERS):
     raise ValueError('TF-IDF needs at least one representation and classifier')
 OUT=Path('.smoke' if QUICK else '.')
-(OUT/'reports/execution_context.json').unlink(missing_ok=True)
 corpus=prepare(OUT,QUICK)
 print('Device:', 'CUDA' if torch.cuda.is_available() else 'CPU')
 baseline_search(corpus,OUT,PADDING,BATCH_SIZE,TOKENIZERS,STOP_WORD_OPTIONS,CLASSIFIERS,
@@ -101,7 +104,7 @@ from the fit-trained frozen-BGE Logistic Regression. It uses encoder LR=1e-5 and
 All neural candidates are then ranked on validation before the selected checkpoint is scored on test.
 '''),cell('code','''
 if 'finetune' in FAMILIES:
-    command=[sys.executable,'finalize.py','--warm-epochs',str(WARM_EPOCHS),'--batch-size',str(BATCH_SIZE)] + (['--quick'] if QUICK else [])
+    command=[sys.executable,'-m','modules','finalize','--warm-epochs',str(WARM_EPOCHS),'--batch-size',str(BATCH_SIZE)] + (['--quick'] if QUICK else [])
     subprocess.check_call(command)
 else:
     from modules.experiment import evaluate
@@ -118,40 +121,22 @@ except ImportError:
 if RUN_EXTERNAL:
     if QUICK or not {'tfidf','bge'} <= set(FAMILIES):
         raise ValueError('The external comparison requires full TF-IDF and frozen BGE selection.')
-    subprocess.check_call([sys.executable,'run_cross_dataset.py','--include-bge','--epochs','5'])
+    subprocess.check_call([sys.executable,'-m','modules','cross-dataset','--include-bge','--epochs','5'])
 '''),cell('markdown','''
-## 7. Verify the run and retrieve the deliverables
-For a full run, TEAM.json supplies the confirmed course and group information. Update it before final submission.
-Sparse features are in features/*.h5; frozen BGE embeddings are in features/bge_*.npy.
-Reports, predictions and configurations are in reports/. Models and tokenizers are in models/.
-Runtime files are temporary; download the required files from the Files sidebar before disconnecting.
-The submitted PDF and its editable XeLaTeX sources are in `reports/report/` in the project checkout.
+## 7. Verify the run and download the features
+The check recomputes every reported metric from the saved predictions and confirms that the splits do not overlap.
+Outputs: features in `features/`, fitted models in `models/`, metrics and predictions in `reports/results/`,
+figures in `reports/figures/`. Colab files are temporary: the last cell packs `features/` into `features.zip`,
+which can be downloaded from the Files panel together with any other output.
 '''),cell('code','''
 if not QUICK and set(FAMILIES)=={'tfidf','bge','finetune'}:
-    team_path=Path('TEAM.json')
-    team=json.loads(team_path.read_text(encoding='utf-8'))
-    team.update(TEAM_OVERRIDES)
-    team_path.write_text(json.dumps(team,indent=2,ensure_ascii=False),encoding='utf-8')
-    try:
-        import google.colab
-        hosted_colab=True
-    except ImportError:
-        hosted_colab=False
-    context_path=Path('reports/execution_context.json')
-    context_path.write_text(json.dumps({
-        'hosted_colab':hosted_colab,
-        'mode':'full',
-        'device':torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU',
-        'completed_through':'training, selection, evaluation and diagnostics',
-    },indent=2),encoding='utf-8')
-    try:
-        subprocess.check_call([sys.executable,'verify_submission.py'])
-    except BaseException:
-        context_path.unlink(missing_ok=True)
-        raise
-    print('Verification:',Path('reports/verification.json').resolve())
+    subprocess.check_call([sys.executable,'-m','modules','verify'])
 else:
     print('Execution completed. Full verification uses QUICK=False and all three FAMILIES.')
+'''),cell('code','''
+import shutil
+archive = shutil.make_archive(str(OUT/'features'), 'zip', OUT, 'features')
+print('Feature files packed in', archive, '(download it from the Files panel if needed)')
 ''')]
 nb=dict(cells=cells,nbformat=4,nbformat_minor=5,metadata=dict(
     kernelspec=dict(display_name='Python 3',language='python',name='python3'),

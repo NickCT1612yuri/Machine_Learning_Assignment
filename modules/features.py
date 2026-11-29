@@ -44,6 +44,14 @@ def fit_tfidf(vectorizer, text: dict) -> dict:
     return {"fit": fit, **{s: vectorizer.transform(text[s]) for s in ("val", "test")}}
 
 
+def feature_file(config: dict) -> str:
+    """HDF5 name for a TF-IDF configuration; families selected with the same features share one file."""
+    word = f"{config['tokenizer']}_{'stop' if config['stop_words'] else 'keep'}_1-{config['max_ngram']}"
+    char = f"3-{config['char_max']}"
+    parts = {'word': word, 'char': char, 'word_char': f'{word}_{char}'}[config['representation']]
+    return f"tfidf_{config['representation']}_{parts}.h5"
+
+
 def save_sparse(path, X: dict, y: dict):
     with h5py.File(path, "w") as f:
         for s in SPLITS:

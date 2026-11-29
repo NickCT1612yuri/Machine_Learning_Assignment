@@ -90,6 +90,19 @@
     "validation_f1": 0.914117298558946,
     "selection": "validation accuracy, then macro-F1",
     "initial_head_family": "bge_logreg",
-    "device": "cpu"
+    "device": "cpu",
+    "checkpoint_check": {
+      "max_abs_probability_difference": 0.0,
+      "restored_validation": {
+        "accuracy": 0.914,
+        "precision_macro": 0.9152053348702338,
+        "recall_macro": 0.9139999999999999,
+        "f1_macro": 0.914117298558946,
+        "brier": 0.1438303132360272,
+        "ece": 0.041278563678264636
+      },
+      "recorded_accuracy": 0.914,
+      "test_forward_seconds": 146.60577979998197
+    }
   }
 }

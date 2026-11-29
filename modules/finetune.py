@@ -16,11 +16,19 @@ from .models import seed_everything
 from .config import BGE_REVISION
 
 
+def _revision(model_id):
+    """Pin the BGE checkpoint used in the report; other model ids use their latest revision."""
+    return BGE_REVISION if model_id == 'BAAI/bge-small-en-v1.5' else None
+
+
+def _device():
+    return torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
+
 class IntentTransformer(nn.Module):
     def __init__(self, model_id, n_classes, config=None, normalize_cls=False):
         super().__init__()
-        revision = BGE_REVISION if model_id == 'BAAI/bge-small-en-v1.5' else None
-        self.encoder = AutoModel.from_config(config) if config is not None else AutoModel.from_pretrained(model_id, revision=revision)
+        self.encoder = AutoModel.from_config(config) if config is not None else AutoModel.from_pretrained(model_id, revision=_revision(model_id))
         self.dropout = nn.Dropout(0.1)
         self.classifier = nn.Linear(self.encoder.config.hidden_size, n_classes)
         self.normalize_cls = normalize_cls
@@ -71,8 +79,8 @@ def train_candidate(corpus, directory, model_id, lr, epochs=10, batch_size=32,
         result_path.unlink()
     fingerprint_path.write_text(json.dumps(dict(sha256=fingerprint),indent=2))
     seed_everything(seed)
-    dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=BGE_REVISION if model_id == 'BAAI/bge-small-en-v1.5' else None)
+    dev = _device()
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=_revision(model_id))
     encoded = {s: tokenizer(corpus.text[s], truncation=True, max_length=max_len,
                             padding='max_length', return_tensors='pt') for s in ('fit', 'val')}
     model = IntentTransformer(model_id, len(corpus.labels),normalize_cls=initial_head is not None).to(dev)
@@ -156,11 +164,11 @@ def evaluate_candidate(corpus, directory):
     directory = Path(directory)
     result = json.loads((directory / 'selection.json').read_text())
     settings = result['settings']
-    dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    dev = _device()
     tokenizer = AutoTokenizer.from_pretrained(directory / 'tokenizer')
     config_directory = directory / 'encoder_config'
     if not config_directory.exists():
-        config = AutoConfig.from_pretrained(settings['model_id'],revision=BGE_REVISION if settings['model_id']=='BAAI/bge-small-en-v1.5' else None)
+        config = AutoConfig.from_pretrained(settings['model_id'],revision=_revision(settings['model_id']))
         config.save_pretrained(config_directory)
     model = IntentTransformer(settings['model_id'], len(corpus.labels), AutoConfig.from_pretrained(config_directory),
                               normalize_cls=settings.get('normalize_cls',False))

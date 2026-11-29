@@ -1,0 +1,100 @@
+{
+  "dataset_eda": {
+    "Banking77": {
+      "splits": {
+        "fit": 8488,
+        "val": 1498,
+        "test": 3076
+      },
+      "labels": 77,
+      "fit_per_class": [
+        30,
+        159
+      ],
+      "test_words": [
+        9.0,
+        24.0
+      ],
+      "test_bge_tokens": [
+        13.0,
+        31.0
+      ],
+      "test_over_budget": 5
+    },
+    "AG News": {
+      "splits": {
+        "fit": 2000,
+        "val": 1000,
+        "test": 7600
+      },
+      "labels": 4,
+      "fit_per_class": [
+        500,
+        500
+      ],
+      "test_words": [
+        37.0,
+        53.0
+      ],
+      "test_bge_tokens": [
+        49.0,
+        71.0
+      ],
+      "test_over_budget": 759
+    },
+    "Rotten Tomatoes": {
+      "splits": {
+        "fit": 2000,
+        "val": 1066,
+        "test": 1066
+      },
+      "labels": 2,
+      "fit_per_class": [
+        1000,
+        1000
+      ],
+      "test_words": [
+        18.5,
+        34.0
+      ],
+      "test_bge_tokens": [
+        27.0,
+        48.0
+      ],
+      "test_over_budget": 1
+    }
+  },
+  "eda_examples": {
+    "Typical fit query": "What type of card can I use to top up?",
+    "Longest fit query": "Hearing back from us regarding your important verification results may take 10 minutes to one hour time. If verification results do fail, double-check to make sure all of your images are clear -- make sure your photos have no glare or blurring. Note: These photos need to be readable as well. You also need to be 18 years of age or older. You must be a resident of Switzerland or the European Economic Area to open a new account.",
+    "Negation marker": "If my identy verifacation hasn't gone through can I use my account?",
+    "Removed train/test overlap": "How do I unblock my PIN?"
+  },
+  "cpu_latency": {
+    "n_test": 3076,
+    "device": "CPU",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "threads": 4,
+    "batch_size": 32,
+    "runs": [
+      {
+        "model": "Hybrid TF-IDF + SVM",
+        "representation_s": 0.21674420003546402,
+        "prediction_s": 0.02617519994964823,
+        "total_s": 0.24291939998511225
+      },
+      {
+        "model": "Frozen BGE + SVM",
+        "representation_s": 35.460435800021514,
+        "prediction_s": 0.03404459997545928,
+        "total_s": 35.494480399996974
+      },
+      {
+        "model": "Fine-tuned BGE",
+        "representation_s": 0.36789669998688623,
+        "prediction_s": 69.73661560000619,
+        "total_s": 70.10451229999308
+      }
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "integrity": {
+    "sparse": [
+      {
+        "artifact": "word_nb",
+        "status": "PASS",
+        "dimensions": 9162
+      },
+      {
+        "artifact": "word_logreg",
+        "status": "PASS",
+        "dimensions": 9162
+      },
+      {
+        "artifact": "word_svm",
+        "status": "PASS",
+        "dimensions": 1386
+      },
+      {
+        "artifact": "word_char_nb",
+        "status": "PASS",
+        "dimensions": 21895
+      },
+      {
+        "artifact": "word_char_logreg",
+        "status": "PASS",
+        "dimensions": 21895
+      },
+      {
+        "artifact": "word_char_svm",
+        "status": "PASS",
+        "dimensions": 21895
+      },
+      {
+        "artifact": "char_nb",
+        "status": "PASS",
+        "dimensions": 12733
+      },
+      {
+        "artifact": "char_logreg",
+        "status": "PASS",
+        "dimensions": 12733
+      },
+      {
+        "artifact": "char_svm",
+        "status": "PASS",
+        "dimensions": 12733
+      }
+    ],
+    "dense": "PASS",
+    "padding_max_difference": 1.341104507446289e-07
+  },
+  "convergence": [
+    {
+      "family": "word_logreg",
+      "iterations": 51,
+      "max_iter": 2000,
+      "reached_limit": false
+    },
+    {
+      "family": "word_svm",
+      "iterations": 15,
+      "max_iter": 5000,
+      "reached_limit": false
+    },
+    {
+      "family": "word_char_logreg",
+      "iterations": 39,
+      "max_iter": 2000,
+      "reached_limit": false
+    },
+    {
+      "family": "word_char_svm",
+      "iterations": 162,
+      "max_iter": 5000,
+      "reached_limit": false
+    },
+    {
+      "family": "char_logreg",
+      "iterations": 60,
+      "max_iter": 2000,
+      "reached_limit": false
+    },
+    {
+      "family": "char_svm",
+      "iterations": 46,
+      "max_iter": 5000,
+      "reached_limit": false
+    },
+    {
+      "family": "bge_logreg",
+      "iterations": 81,
+      "max_iter": 2000,
+      "reached_limit": false
+    },
+    {
+      "family": "bge_svm",
+      "iterations": 15,
+      "max_iter": 5000,
+      "reached_limit": false
+    }
+  ],
+  "token_lengths": {
+    "mean": 16.190386427898208,
+    "p95": 36.0,
+    "maximum": 98,
+    "max_length": 64,
+    "truncated_count": 24,
+    "truncated_share": 0.002827521206409048
+  }
+}
